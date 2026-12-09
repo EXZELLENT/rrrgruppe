@@ -1,0 +1,69 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHead from './PageHead.astro';
+import ContactForm from './ContactForm.astro';
+import { routes, type Lang } from '../i18n';
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const de = lang === 'de';
+const C = de ? {
+  title: 'Kontakt · RRR Gruppe', desc: 'Schreiben Sie der RRR Gruppe. Kontaktformular und rechtliche Angaben der Exzellent Gruppe.',
+  k: 'Kontakt', h1: ['Kontakt.', 'Wir lesen mit.'],
+  lede: 'Fragen, Hinweise auf Fehler in unseren Zahlen, Ideen für die drei Programme: Schreiben Sie uns. Wir antworten, so schnell wir können.',
+  formK: 'Nachricht', legalK: 'Rechtliches',
+  legalP: 'Die RRR Gruppe gehört zur Exzellent Gruppe. Impressum und Datenschutzhinweise gelten gemeinsam für alle Websites der Gruppe.',
+  links: [['https://exzellentgruppe.de/impressum', 'Impressum', 'exzellentgruppe.de/impressum'], ['https://exzellentgruppe.de/datenschutz', 'Datenschutz', 'exzellentgruppe.de/datenschutz']],
+  joinP: 'Sie möchten mitarbeiten oder ein Studierendenprojekt vorschlagen?', join: 'Zu Mitmachen',
+  errata: 'Fehler gefunden? Jede Zahl auf dieser Website hat eine Quelle. Wenn eine nicht stimmt, sagen Sie es uns, wir korrigieren sie.',
+} : {
+  title: 'Contact · RRR Gruppe', desc: 'Write to RRR Gruppe. Contact form and the legal details of Exzellent Gruppe.',
+  k: 'Contact', h1: ['Contact.', 'We are listening.'],
+  lede: 'Questions, errors in our numbers, ideas for the three programmes: write to us. We will reply as soon as we can.',
+  formK: 'Message', legalK: 'Legal',
+  legalP: 'RRR Gruppe is part of Exzellent Gruppe. The legal notice and privacy notice cover all of the group’s websites. They are in German.',
+  links: [['https://exzellentgruppe.de/impressum', 'Legal notice (Impressum)', 'exzellentgruppe.de/impressum'], ['https://exzellentgruppe.de/datenschutz', 'Privacy notice (Datenschutz)', 'exzellentgruppe.de/datenschutz']],
+  joinP: 'Want to contribute or suggest a student project?', join: 'Go to Join',
+  errata: 'Found an error? Every number on this site has a source. If one is wrong, tell us and we will correct it.',
+};
+---
+<Base title={C.title} description={C.desc} lang={lang} route="contact">
+  <main id="main">
+    <PageHead kicker={C.k} title={C.h1} lede={C.lede} />
+    <section class="section" aria-label={C.formK}>
+      <div class="wrap grid">
+        <div class="form-box"><ContactForm lang={lang} /></div>
+        <aside class="side">
+          <div class="blk">
+            <h2 class="mono muted blk-h">{C.legalK}</h2>
+            <p class="prose">{C.legalP}</p>
+            <ul class="legal">
+              {C.links.map(([u, l, s]) => <li><a href={u} lang="de" hreflang="de"><span>{l}</span> <span class="mono muted">{s}</span></a></li>)}
+            </ul>
+          </div>
+          <div class="blk">
+            <p class="prose">{C.errata}</p>
+          </div>
+          <div class="blk">
+            <p class="prose">{C.joinP}</p>
+            <a class="go" href={routes.join[lang]}>{C.join} <span class="arr" aria-hidden="true">→</span></a>
+          </div>
+        </aside>
+      </div>
+    </section>
+  </main>
+</Base>
+
+<style>
+  .grid { display: grid; grid-template-columns: repeat(12, 1fr); column-gap: var(--s-4); row-gap: var(--s-6); }
+  .form-box { grid-column: 1 / span 7; }
+  .side { grid-column: 9 / -1; display: grid; gap: var(--s-6); align-content: start; }
+  .blk { display: grid; gap: var(--s-3); padding-top: var(--s-3); border-top: 1px solid var(--brand-rule); }
+  .blk:first-child { border-top-color: var(--brand-accent); }
+  .blk-h { font-family: var(--font-mono); font-stretch: 100%; font-weight: 400; }
+  .legal { list-style: none; margin: 0; padding: 0; }
+  .legal a { display: grid; gap: 2px; padding-block: var(--s-3); border-bottom: 1px solid var(--brand-rule); text-decoration: none; }
+  .legal a span:first-child { font-weight: 600; }
+  .legal a:hover span:first-child { color: var(--brand-accent); }
+  .legal .mono { text-transform: none; letter-spacing: 0; }
+  @media (max-width: 960px) { .form-box, .side { grid-column: 1 / -1; } }
+</style>

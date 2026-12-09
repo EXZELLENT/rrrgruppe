@@ -1,0 +1,4 @@
+{
+  "_note": "Only real people who have joined and agreed to be shown. Shape: { \"name\": \"\", \"role\": { \"de\": \"\", \"en\": \"\" }, \"url\": \"optional\" }. Leave empty until then: the page shows an honest empty state.",
+  "people": []
+}

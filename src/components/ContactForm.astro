@@ -1,56 +1,18 @@
 ---
-// Contact form via Web3Forms. The access key is not set yet: while it is the placeholder, the form stays disabled.
+// Contact form (home page and Kontakt page) via Web3Forms; see W3Form for the access-key handling.
+import W3Form from './W3Form.astro';
 import type { Lang } from '../i18n';
-import config from '../data/site.json';
 interface Props { lang: Lang }
 const { lang } = Astro.props;
-const key = config.web3formsAccessKey;
-const live = !!key && !key.startsWith('TODO');
 const T = lang === 'de'
-  ? { name: 'Name', email: 'E-Mail', msg: 'Nachricht', send: 'Nachricht senden', off: 'Das Formular wird freigeschaltet, sobald unser Postfach eingerichtet ist.', ok: 'Danke. Ihre Nachricht ist angekommen.', err: 'Das hat nicht geklappt. Bitte versuchen Sie es später noch einmal.', subject: 'Nachricht über rrrgruppe.de' }
-  : { name: 'Name', email: 'Email', msg: 'Message', send: 'Send message', off: 'The form will open as soon as our inbox is set up.', ok: 'Thank you. Your message has arrived.', err: 'That did not work. Please try again later.', subject: 'Message via rrrgruppe.de' };
+  ? { name: 'Name', email: 'E-Mail', topic: 'Worum geht es?', topics: ['Allgemeine Frage', 'Forschung und Wissenschaft', 'Presse', 'Sonstiges'], msg: 'Nachricht', send: 'Nachricht senden', subject: 'Nachricht über rrrgruppe.de' }
+  : { name: 'Name', email: 'Email', topic: 'What is it about?', topics: ['General question', 'Research and science', 'Press', 'Other'], msg: 'Message', send: 'Send message', subject: 'Message via rrrgruppe.de' };
 ---
-<form class="cf reticle" action="https://api.web3forms.com/submit" method="POST" data-cf data-ok={T.ok} data-err={T.err} aria-describedby={live ? undefined : 'cf-off'}>
-  <!-- WEB3FORMS ACCESS KEY: set "web3formsAccessKey" in src/data/site.json (see TODO-OWNER.md) -->
-  <input type="hidden" name="access_key" value={key} />
-  <input type="hidden" name="subject" value={T.subject} />
-  <input type="checkbox" name="botcheck" class="sr-only" tabindex="-1" autocomplete="off" aria-hidden="true" />
-  <fieldset disabled={!live}>
-    <div class="f"><label for="cf-name" class="mono muted">{T.name}</label><input id="cf-name" name="name" autocomplete="name" required /></div>
-    <div class="f"><label for="cf-email" class="mono muted">{T.email}</label><input id="cf-email" name="email" type="email" autocomplete="email" required /></div>
-    <div class="f"><label for="cf-msg" class="mono muted">{T.msg}</label><textarea id="cf-msg" name="message" rows="4" required></textarea></div>
-    <button type="submit" class="send">{T.send} <span aria-hidden="true">→</span></button>
-  </fieldset>
-  {!live && <p id="cf-off" class="mono muted off"><span class="dot" aria-hidden="true"></span>{T.off}</p>}
-  <p class="result" role="status" data-result></p>
-</form>
-
-<script>
-  const form = document.querySelector<HTMLFormElement>('[data-cf]');
-  form?.addEventListener('submit', async (e) => {
-    e.preventDefault();
-    const out = form.querySelector<HTMLElement>('[data-result]')!;
-    try {
-      const res = await fetch(form.action, { method: 'POST', headers: { Accept: 'application/json' }, body: new FormData(form) });
-      const json = await res.json();
-      out.textContent = json.success ? form.dataset.ok! : form.dataset.err!;
-      if (json.success) form.reset();
-    } catch { out.textContent = form.dataset.err!; }
-  });
-</script>
-
-<style>
-  .cf { padding: var(--s-5); border: 1px solid var(--brand-rule); display: grid; gap: var(--s-3); }
-  fieldset { border: 0; margin: 0; padding: 0; display: grid; gap: var(--s-4); min-width: 0; }
-  .f { display: grid; gap: var(--s-2); }
-  input, textarea { font: inherit; color: var(--brand-ink); background: transparent; border: 0; border-bottom: 1px solid var(--brand-muted);
-    padding: var(--s-2) 0; border-radius: 0; resize: vertical; }
-  input:focus-visible, textarea:focus-visible { outline: none; border-bottom-color: var(--brand-accent); box-shadow: 0 1px 0 var(--brand-accent); }
-  .send { justify-self: start; font-family: var(--font-mono); font-size: var(--t-sm); letter-spacing: .06em; text-transform: uppercase;
-    background: var(--brand-accent); color: var(--brand-on-accent); border: 0; padding: var(--s-3) var(--s-4); cursor: pointer; min-height: 44px; }
-  fieldset:disabled { opacity: .55; }
-  fieldset:disabled .send { cursor: not-allowed; background: var(--brand-rule); color: var(--brand-ink); }
-  .off { display: flex; align-items: center; gap: var(--s-2); text-transform: none; letter-spacing: .02em; }
-  .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--brand-accent); flex: none; }
-  .result:empty { display: none; }
-</style>
+<W3Form lang={lang} subject={T.subject} send={T.send} formId="contact">
+  <div class="f"><label for="cf-name">{T.name}</label><input id="cf-name" name="name" autocomplete="name" required /></div>
+  <div class="f"><label for="cf-email">{T.email}</label><input id="cf-email" name="email" type="email" autocomplete="email" required /></div>
+  <div class="f"><label for="cf-topic">{T.topic}</label>
+    <select id="cf-topic" name="topic">{T.topics.map((t) => <option>{t}</option>)}</select>
+  </div>
+  <div class="f"><label for="cf-msg">{T.msg}</label><textarea id="cf-msg" name="message" rows="5" required></textarea></div>
+</W3Form>

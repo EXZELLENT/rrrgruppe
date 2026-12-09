@@ -1,0 +1,70 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import PageHead from './PageHead.astro';
+import { postHref, type Lang } from '../i18n';
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const de = lang === 'de';
+const posts = (await getCollection('research', (p) => p.data.lang === lang)).sort((a, b) => b.data.published.getTime() - a.data.published.getTime() || a.data.title.localeCompare(b.data.title));
+const C = de ? {
+  title: 'Forschung · RRR Gruppe', desc: 'Erklärtexte zu öffentlicher Forschung rund um Energie im All, den Mars und die Suche nach Leben. Jede Zahl mit Quelle.',
+  k: 'Forschung', h1: ['Forschung.', 'Erklärt, mit Quellen.'],
+  lede: 'Hier erklären wir öffentliche Wissenschaft zu den Fragen unserer drei Programme. Es sind keine eigenen Forschungsergebnisse. Jede Zahl ist verlinkt; was wir selbst berechnet haben, ist markiert.',
+  list: 'Artikel', sources: 'Quellen', read: 'Lesen',
+  prog: { energy: 'Energy', mars: 'Mars', extraterrestrial: 'Extraterrestrial' },
+} : {
+  title: 'Research · RRR Gruppe', desc: 'Explainers on public research about energy in space, Mars and the search for life. Every number with a source.',
+  k: 'Research', h1: ['Research.', 'Explained, with sources.'],
+  lede: 'Here we explain public science around the questions of our three programmes. These are not research results of our own. Every number is linked; what we calculated ourselves is marked.',
+  list: 'Articles', sources: 'sources', read: 'Read',
+  prog: { energy: 'Energy', mars: 'Mars', extraterrestrial: 'Extraterrestrial' },
+};
+const date = (d: Date) => new Intl.DateTimeFormat(de ? 'de-DE' : 'en-GB', { dateStyle: 'long', timeZone: 'UTC' }).format(d);
+---
+<Base title={C.title} description={C.desc} lang={lang} route="research">
+  <main id="main">
+    <PageHead kicker={C.k} title={C.h1} lede={C.lede} tail={`${posts.length} / ${C.list.toUpperCase()}`} />
+    <section class="section" aria-label={C.list}>
+      <div class="wrap">
+        <ol class="posts">
+          {posts.map((p, i) => (
+            <li class="post" data-reveal>
+              <span class="p-num mono" aria-hidden="true">{String(posts.length - i).padStart(2, '0')}</span>
+              <div class="p-meta mono muted">
+                <span class="accent">{C.prog[p.data.programme]}</span>
+                <time datetime={p.data.published.toISOString().slice(0, 10)}>{date(p.data.published)}</time>
+                <span>{p.data.sources.length} {C.sources}</span>
+              </div>
+              <h2 class="p-title"><a href={postHref(lang, p.data.slug)}>{p.data.title}</a></h2>
+              <p class="p-desc prose">{p.data.description}</p>
+              <span class="go p-go" aria-hidden="true">{C.read} <span class="arr">→</span></span>
+            </li>
+          ))}
+        </ol>
+      </div>
+    </section>
+  </main>
+</Base>
+
+<style>
+  .posts { list-style: none; margin: 0; padding: 0; }
+  .post { position: relative; display: grid; grid-template-columns: repeat(12, 1fr); column-gap: var(--s-4); row-gap: var(--s-3); padding-block: var(--s-6); border-top: 1px solid var(--brand-rule); }
+  .post:last-child { border-bottom: 1px solid var(--brand-rule); }
+  .p-num { grid-column: 1 / span 1; grid-row: 1 / span 3; color: var(--brand-muted); padding-top: 6px; }
+  .p-meta { grid-column: 2 / span 3; grid-row: 1 / span 3; display: grid; gap: var(--s-2); align-content: start; padding-top: 6px; }
+  .p-title { grid-column: 5 / -1; font-size: var(--t-xl); line-height: 1.05; }
+  .p-title a { text-decoration: none; }
+  /* The whole row is the link target, without nesting interactive elements */
+  .p-title a::after { content: ""; position: absolute; inset: 0; }
+  .p-title a:focus-visible { outline: none; }
+  .post:has(a:focus-visible) { outline: 2px solid var(--brand-accent); outline-offset: 4px; }
+  .post:hover .p-title { color: var(--brand-accent); }
+  .p-desc { grid-column: 5 / span 7; }
+  .p-go { grid-column: 5 / -1; justify-self: start; }
+  @media (max-width: 960px) {
+    .p-num { grid-column: 1 / span 2; grid-row: auto; }
+    .p-meta { grid-column: 3 / -1; grid-row: auto; display: flex; flex-wrap: wrap; gap: var(--s-1) var(--s-3); padding-top: 6px; }
+    .p-title, .p-desc, .p-go { grid-column: 1 / -1; }
+  }
+</style>

@@ -33,9 +33,9 @@
         "en": "How do people get to Mars, and how could they live there?"
       },
       "rows": [
-        { "label": { "de": "Mittlere Entfernung zur Sonne", "en": "Mean distance from the Sun" }, "value": 227.9, "digits": 1, "unit": { "de": "Mio. km", "en": "million km" } },
+        { "label": { "de": "Mittlere Entfernung zur Sonne", "en": "Mean distance from the Sun" }, "value": 228.0, "digits": 1, "unit": { "de": "Mio. km", "en": "million km" } },
         { "label": { "de": "Länge eines Marstags", "en": "Length of a Mars day" }, "value": 24.66, "digits": 2, "unit": "h" },
-        { "label": { "de": "Schwerkraft an der Oberfläche", "en": "Surface gravity" }, "value": 3.71, "digits": 2, "unit": "m/s²" },
+        { "label": { "de": "Mittlere Schwerkraft an der Oberfläche", "en": "Mean surface gravity" }, "value": 3.73, "digits": 2, "unit": "m/s²" },
         { "label": { "de": "Funksignal Erde → Mars", "en": "Radio signal Earth → Mars" }, "text": { "de": "3–22 min", "en": "3–22 min" }, "calc": true }
       ],
       "sources": [

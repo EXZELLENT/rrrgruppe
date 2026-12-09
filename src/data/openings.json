@@ -1,0 +1,4 @@
+{
+  "_note": "Real, open offers only (student projects, theses, internships). Shape: { \"kind\": \"project|thesis|internship\", \"title\": { \"de\": \"\", \"en\": \"\" }, \"text\": { \"de\": \"\", \"en\": \"\" }, \"programme\": \"energy|mars|extraterrestrial\" }. Empty means: nothing is open, and the Join page says so.",
+  "openings": []
+}

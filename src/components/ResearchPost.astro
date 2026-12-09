@@ -1,0 +1,80 @@
+---
+import { getCollection, render, type CollectionEntry } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import { postHref, routes, type Lang } from '../i18n';
+interface Props { entry: CollectionEntry<'research'> }
+const { entry } = Astro.props;
+const lang = entry.data.lang as Lang;
+const de = lang === 'de';
+const { Content } = await render(entry);
+const twin = (await getCollection('research', (p) => p.data.key === entry.data.key && p.data.lang !== lang))[0];
+const alternates = de
+  ? { de: postHref('de', entry.data.slug), en: twin ? postHref('en', twin.data.slug) : routes.research.en }
+  : { en: postHref('en', entry.data.slug), de: twin ? postHref('de', twin.data.slug) : routes.research.de };
+const C = de
+  ? { k: 'Forschung', back: 'Alle Artikel', sources: 'Quellen', note: 'Erklärtext zu öffentlicher Wissenschaft. Werte mit „berechnet“ haben wir selbst aus den genannten Quellen abgeleitet.', prog: 'Programm', published: 'Veröffentlicht' }
+  : { k: 'Research', back: 'All articles', sources: 'Sources', note: 'An explainer on public science. Values marked “calculated” we derived ourselves from the sources listed.', prog: 'Programme', published: 'Published' };
+const progName = { energy: 'Energy', mars: 'Mars', extraterrestrial: 'Extraterrestrial' }[entry.data.programme];
+const date = new Intl.DateTimeFormat(de ? 'de-DE' : 'en-GB', { dateStyle: 'long', timeZone: 'UTC' }).format(entry.data.published);
+---
+<Base title={`${entry.data.title} · RRR Gruppe`} description={entry.data.description} lang={lang} route="research" alternates={alternates} ogType="article">
+  <main id="main">
+    <article class="wrap art">
+      <header class="art-head">
+        <p class="kicker mono"><b><a href={routes.research[lang]}>{C.k}</a></b><span>{C.prog} {progName}</span><span><time datetime={entry.data.published.toISOString().slice(0, 10)}>{date}</time></span></p>
+        <h1 class="art-title">{entry.data.title}</h1>
+        <p class="art-lede">{entry.data.description}</p>
+      </header>
+      <div class="art-grid">
+        <aside class="art-side">
+          <p class="mono muted">{C.note}</p>
+        </aside>
+        <div class="art-body">
+          <Content />
+          <section class="art-src" aria-labelledby="src-h">
+            <h2 id="src-h" class="mono">{C.sources}</h2>
+            <ol>
+              {entry.data.sources.map((s) => <li><a href={s.url} rel="noopener">{s.label}</a> <span class="mono muted url">{new URL(s.url).hostname}</span></li>)}
+            </ol>
+          </section>
+          <p class="art-back"><a class="go" href={routes.research[lang]}><span class="arr" aria-hidden="true">←</span> {C.back}</a></p>
+        </div>
+      </div>
+    </article>
+  </main>
+</Base>
+
+<style>
+  .art { padding-block: var(--s-8); }
+  .art-head { max-width: 980px; }
+  .kicker a { color: inherit; text-decoration: none; }
+  .art-title { font-size: clamp(2.2rem, 1.2rem + 3.6vw, 4.5rem); line-height: 1.02; letter-spacing: -0.03em; font-weight: 800; }
+  .art-lede { margin-top: var(--s-5); font-size: var(--t-md); line-height: 1.5; color: #C4CAD6; max-width: 52ch; }
+  .art-grid { display: grid; grid-template-columns: repeat(12, 1fr); column-gap: var(--s-4); margin-top: var(--s-7); }
+  .art-side { grid-column: 1 / span 3; }
+  .art-side p { text-transform: none; letter-spacing: .02em; line-height: 1.6; position: sticky; top: calc(var(--header-h) + var(--s-4)); border-top: 1px solid var(--brand-accent); padding-top: var(--s-3); }
+  .art-body { grid-column: 5 / span 7; max-width: 66ch; color: #C4CAD6; }
+  .art-body :global(h2) { font-size: var(--t-lg); color: var(--brand-ink); margin-top: var(--s-7); margin-bottom: var(--s-3); }
+  .art-body :global(p) { margin-bottom: var(--s-3); line-height: 1.7; }
+  .art-body :global(strong) { color: var(--brand-ink); font-weight: 600; }
+  .art-body :global(em) { font-style: normal; font-family: var(--font-mono); font-size: var(--t-xs); letter-spacing: .04em; color: var(--brand-muted); }
+  .art-body :global(ul) { padding-left: 1.1em; margin: 0 0 var(--s-4); }
+  .art-body :global(li) { margin-bottom: var(--s-3); line-height: 1.65; }
+  .art-body :global(li::marker) { color: var(--brand-accent); }
+  .art-body :global(table) { width: 100%; border-collapse: collapse; margin: var(--s-4) 0 var(--s-5); font-size: var(--t-sm); display: block; overflow-x: auto; }
+  .art-body :global(th) { font-family: var(--font-mono); font-size: var(--t-xs); font-weight: 400; letter-spacing: .08em; text-transform: uppercase; color: var(--brand-muted); text-align: left; padding: var(--s-2) var(--s-3) var(--s-2) 0; border-bottom: 1px solid var(--brand-ink); }
+  .art-body :global(td) { padding: var(--s-2) var(--s-3) var(--s-2) 0; border-bottom: 1px dashed var(--brand-rule); font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .art-body :global(td:first-child) { white-space: normal; color: var(--brand-ink); }
+  .art-src { margin-top: var(--s-7); padding-top: var(--s-4); border-top: 1px solid var(--brand-rule); }
+  .art-src h2 { font-family: var(--font-mono); font-stretch: 100%; font-size: var(--t-xs) !important; font-weight: 400; letter-spacing: .08em; text-transform: uppercase; color: var(--brand-muted) !important; margin: 0 0 var(--s-3) !important; }
+  .art-src ol { padding-left: 1.6em; margin: 0; }
+  .art-src li { margin-bottom: var(--s-2); }
+  .url { text-transform: none; letter-spacing: 0; }
+  .art-back { margin-top: var(--s-6); }
+  @media (max-width: 960px) {
+    .art-side, .art-body { grid-column: 1 / -1; }
+    .art-side { margin-bottom: var(--s-5); }
+    .art-side p { position: static; }
+  }
+  @media (max-width: 640px) { .art { padding-block: var(--s-7); } }
+</style>

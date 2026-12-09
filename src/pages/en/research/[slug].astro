@@ -1,0 +1,9 @@
+---
+import { getCollection } from 'astro:content';
+import ResearchPost from '../../../components/ResearchPost.astro';
+export async function getStaticPaths() {
+  return (await getCollection('research', (p) => p.data.lang === 'en')).map((entry) => ({ params: { slug: entry.data.slug }, props: { entry } }));
+}
+const { entry } = Astro.props;
+---
+<ResearchPost entry={entry} />

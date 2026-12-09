@@ -1,0 +1,212 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHead from './PageHead.astro';
+import { routes, type Lang } from '../i18n';
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const de = lang === 'de';
+
+const C = de ? {
+  title: 'Vision · RRR Gruppe',
+  desc: 'Warum es die RRR Gruppe gibt, nach welchen Grundsätzen wir arbeiten und wie der lange Weg aussehen soll: vier Stufen, ohne Termine.',
+  k: 'Vision',
+  h1: ['Warum es uns gibt.', 'Und wohin der Weg führt.'],
+  lede: 'Die RRR Gruppe ist der Raumfahrt-Zweig der Exzellent Gruppe. Sie steht am Anfang. Diese Seite sagt, warum wir trotzdem beginnen, und was wir uns vornehmen.',
+  whyK: 'Warum',
+  whyH: 'Drei Fragen, die länger dauern als ein Geschäftsjahr.',
+  why: [
+    ['Die Fragen sind groß.', 'Wie versorgen wir Leben im All mit Energie? Wie kommen Menschen zum Mars? Gibt es Leben außerhalb der Erde? Keine dieser Fragen wird schnell beantwortet, und keine von einer Gruppe allein.'],
+    ['Verstehen kommt vor Bauen.', 'Bevor wir etwas bauen wollen, wollen wir die öffentliche Wissenschaft dazu genau kennen und verständlich erklären. Darum beginnen wir mit Erklärtexten, Zahlen und Quellen.'],
+    ['Ehrlichkeit ist die Grundlage.', 'Raumfahrt lebt von Vertrauen. Wir sagen deshalb immer, was es gibt und was nicht. Heute gibt es eine Vision, eine Gliederung der drei Programme, erste Erklärtexte und diese Website.'],
+  ],
+  prK: 'Grundsätze',
+  prH: 'Woran wir uns halten.',
+  principles: [
+    ['Ziel ist Ziel.', 'Wir schreiben „wir wollen“, solange etwas nur ein Ziel ist. Was existiert, sagen wir genau so.'],
+    ['Jede Zahl hat eine Quelle.', 'Wissenschaftliche Angaben verlinken wir auf NASA, ESA, ESO, JPL und andere öffentliche Quellen. Was wir selbst berechnen, kennzeichnen wir.'],
+    ['Nur echte Namen.', 'Menschen und Partner nennen wir erst, wenn es sie wirklich gibt und sie zugestimmt haben.'],
+    ['Keine Termine ohne Grund.', 'Jahreszahlen nennen wir erst, wenn wir sie begründen können. Bis dahin beschreiben wir Stufen.'],
+    ['Offen erklären.', 'Was wir lernen, wollen wir so aufschreiben, dass Studierende und Neugierige es nachvollziehen und prüfen können.'],
+  ],
+  roadK: 'Der lange Weg',
+  roadH: 'Vier Stufen. Keine Jahreszahlen.',
+  roadP: 'So soll jedes Programm reifen. Eine Stufe beginnt erst, wenn die vorige erfüllt ist. Markiert ist nur, wo wir wirklich stehen.',
+  here: 'Wir sind hier',
+  notStarted: 'Noch nicht begonnen',
+  means: 'Was das heißt',
+  gate: 'Bevor es weitergeht',
+  stages: [
+    ['Vision', 'Fragen und Ziele aufschreiben. Öffentliche Wissenschaft sammeln und verständlich erklären.', 'Jedes Programm hat eine klare Leitfrage und eine Liste offener Fragen, jede mit Quellen.'],
+    ['Studien', 'Den Stand der Forschung genau prüfen und offene Fragen benennen. Eigene Studien schreiben, auch gemeinsam mit Studierenden.', 'Es gibt eine Frage, zu der wir begründet etwas Eigenes beitragen können.'],
+    ['Partner', 'Mit Forschung und Industrie zusammenarbeiten, an Aufgaben, die beide Seiten wollen.', 'Partner haben zugestimmt, und es gibt eine gemeinsame, beschriebene Aufgabe.'],
+    ['Projekte', 'Konkrete Vorhaben mit eigenem Budget, eigenem Team und messbaren Zielen.', 'Was hier entsteht, beschreiben wir erst, wenn es das gibt.'],
+  ],
+  horizon: 'Am Horizont: die drei Leitfragen. Sie bleiben, auch wenn sich der Weg ändert.',
+  nextK: 'Weiter',
+  next: [['programmes', 'Die drei Programme'], ['research', 'Forschung: Erklärtexte mit Quellen'], ['join', 'Mitmachen']],
+} : {
+  title: 'Vision · RRR Gruppe',
+  desc: 'Why RRR Gruppe exists, the principles we work by and how the long road should look: four stages, no dates.',
+  k: 'Vision',
+  h1: ['Why we exist.', 'And where the road leads.'],
+  lede: 'RRR Gruppe is the space branch of Exzellent Gruppe. It is at the very beginning. This page says why we start anyway, and what we set out to do.',
+  whyK: 'Why',
+  whyH: 'Three questions that take longer than a financial year.',
+  why: [
+    ['The questions are big.', 'How do we power life in space? How do people get to Mars? Is there life beyond Earth? None of these will be answered quickly, and none by one group alone.'],
+    ['Understanding comes before building.', 'Before we aim to build anything, we want to know the public science well and explain it clearly. So we start with explainers, numbers and sources.'],
+    ['Honesty is the foundation.', 'Space runs on trust. So we always say what exists and what does not. Today there is a vision, an outline of the three programmes, first explainers and this website.'],
+  ],
+  prK: 'Principles',
+  prH: 'What we hold ourselves to.',
+  principles: [
+    ['A goal is a goal.', 'We write “we aim to” for as long as something is only a goal. What exists, we say exactly.'],
+    ['Every number has a source.', 'Scientific figures link to NASA, ESA, ESO, JPL and other public sources. What we calculate ourselves, we mark.'],
+    ['Real names only.', 'We name people and partners only once they exist and have agreed.'],
+    ['No dates without a reason.', 'We give years only once we can justify them. Until then we describe stages.'],
+    ['Explain in the open.', 'We aim to write down what we learn so that students and curious people can follow and check it.'],
+  ],
+  roadK: 'The long road',
+  roadH: 'Four stages. No dates.',
+  roadP: 'This is how each programme should mature. A stage starts only once the one before is met. Only the stage we are really at is marked.',
+  here: 'We are here',
+  notStarted: 'Not started',
+  means: 'What it means',
+  gate: 'Before moving on',
+  stages: [
+    ['Vision', 'Write down the questions and goals. Gather the public science and explain it clearly.', 'Each programme has a clear guiding question and a list of open questions, each with sources.'],
+    ['Studies', 'Review the research closely and name the open questions. Write our own studies, also together with students.', 'There is a question where we can, with good reason, contribute something of our own.'],
+    ['Partners', 'Work with research and industry on tasks both sides want.', 'Partners have agreed, and there is a shared, written-down task.'],
+    ['Projects', 'Concrete work with its own budget, its own team and measurable goals.', 'What happens here we will describe only once it exists.'],
+  ],
+  horizon: 'On the horizon: the three guiding questions. They stay, even if the road changes.',
+  nextK: 'Next',
+  next: [['programmes', 'The three programmes'], ['research', 'Research: explainers with sources'], ['join', 'Join']],
+};
+---
+<Base title={C.title} description={C.desc} lang={lang} route="vision">
+  <main id="main">
+    <PageHead kicker={C.k} title={C.h1} lede={C.lede} />
+
+    <section class="section" aria-labelledby="why-h">
+      <div class="wrap">
+        <p class="kicker mono"><b>01</b><span>{C.whyK}</span><span></span></p>
+        <div class="why">
+          <h2 id="why-h" class="h-xl why-h" data-reveal>{C.whyH}</h2>
+          <ol class="why-list">
+            {C.why.map(([h, p], i) => (
+              <li data-reveal><span class="mono accent">{String(i + 1).padStart(2, '0')}</span><h3>{h}</h3><p class="prose">{p}</p></li>
+            ))}
+          </ol>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" aria-labelledby="pr-h">
+      <div class="wrap">
+        <p class="kicker mono"><b>02</b><span>{C.prK}</span><span aria-hidden="true">{C.principles.length}</span></p>
+        <div class="pr">
+          <h2 id="pr-h" class="h-xl" data-reveal>{C.prH}</h2>
+          <dl class="pr-list">
+            {C.principles.map(([h, p], i) => (
+              <div data-reveal><dt><span class="mono muted">P{i + 1}</span>{h}</dt><dd>{p}</dd></div>
+            ))}
+          </dl>
+        </div>
+      </div>
+    </section>
+
+    <section class="section road" aria-labelledby="road-h">
+      <div class="wrap">
+        <p class="kicker mono"><b>03</b><span>{C.roadK}</span><span aria-hidden="true">0 → 3</span></p>
+        <div class="road-head" data-reveal>
+          <h2 id="road-h" class="h-xl">{C.roadH}</h2>
+          <p class="prose">{C.roadP}</p>
+        </div>
+        <ol class="stages">
+          {C.stages.map(([name, what, gate], i) => (
+            <li class={`stage s-${i}${i === 0 ? ' is-now' : ''}`} aria-current={i === 0 ? 'step' : undefined} data-reveal>
+              <span class="node" aria-hidden="true"></span>
+              <div class="st-num mono" aria-hidden="true">{i}</div>
+              <div class="st-main">
+                <p class={`mono ${i === 0 ? 'accent' : 'muted'}`}>{i === 0 ? C.here : C.notStarted}</p>
+                <h3 class="st-name"><span class="sr-only">{de ? 'Stufe' : 'Stage'} {i}: </span>{name}</h3>
+              </div>
+              <dl class="st-body">
+                <div><dt class="mono muted">{C.means}</dt><dd>{what}</dd></div>
+                <div><dt class="mono muted">{C.gate}</dt><dd>{gate}</dd></div>
+              </dl>
+            </li>
+          ))}
+          <li class="horizon" data-reveal><span class="node" aria-hidden="true"></span><p>{C.horizon}</p></li>
+        </ol>
+      </div>
+    </section>
+
+    <section class="section" aria-labelledby="next-h">
+      <div class="wrap">
+        <p class="kicker mono"><b>04</b><span id="next-h">{C.nextK}</span><span></span></p>
+        <ul class="next">
+          {C.next.map(([k, label]) => <li><a class="go" href={routes[k as 'programmes'][lang]}>{label} <span class="arr" aria-hidden="true">→</span></a></li>)}
+        </ul>
+      </div>
+    </section>
+  </main>
+</Base>
+
+<style>
+  .why { display: grid; grid-template-columns: repeat(12, 1fr); column-gap: var(--s-4); row-gap: var(--s-6); }
+  .why-h { grid-column: 1 / span 5; max-width: 16ch; }
+  .why-list { grid-column: 7 / -1; list-style: none; margin: 0; padding: 0; display: grid; gap: var(--s-6); }
+  .why-list li { display: grid; gap: var(--s-2); }
+  .why-list h3 { font-size: var(--t-lg); }
+
+  .pr { display: grid; grid-template-columns: repeat(12, 1fr); column-gap: var(--s-4); row-gap: var(--s-6); }
+  .pr h2 { grid-column: 1 / span 4; }
+  .pr-list { grid-column: 5 / -1; margin: 0; display: grid; grid-template-columns: 1fr 1fr; column-gap: var(--s-5); }
+  .pr-list div { padding-block: var(--s-4); border-top: 1px solid var(--brand-rule); display: grid; gap: var(--s-2); align-content: start; }
+  .pr-list div:first-child { grid-column: 1 / -1; }
+  .pr-list div:first-child dt { font-size: var(--t-lg); }
+  .pr-list dt { font-family: var(--brand-display); font-stretch: 125%; font-weight: 700; font-size: var(--t-md); display: flex; gap: var(--s-3); align-items: baseline; }
+  .pr-list dd { margin: 0; color: #C4CAD6; }
+
+  .road-head { display: grid; grid-template-columns: repeat(12, 1fr); column-gap: var(--s-4); row-gap: var(--s-4); margin-bottom: var(--s-7); align-items: end; }
+  .road-head h2 { grid-column: 1 / span 6; }
+  .road-head p { grid-column: 8 / -1; }
+  /* A vertical track; the gaps grow stage by stage, so the road reads as long and getting longer */
+  .stages { list-style: none; margin: 0; padding: 0 0 0 var(--s-6); position: relative; }
+  .stages::before { content: ""; position: absolute; left: 7px; top: 8px; bottom: 8px; width: 0; border-left: 1px dashed var(--brand-faint); }
+  .stage { position: relative; display: grid; grid-template-columns: repeat(12, 1fr); column-gap: var(--s-4); row-gap: var(--s-3); padding-bottom: var(--s-6); }
+  .s-1 { padding-bottom: var(--s-7); } .s-2 { padding-bottom: var(--s-8); } .s-3 { padding-bottom: var(--s-9); }
+  .node { position: absolute; left: calc(-1 * var(--s-6) + 2px); top: 10px; width: 11px; height: 11px; background: var(--brand-bg); border: 1px solid var(--brand-faint); transform: rotate(45deg); }
+  .is-now .node { background: var(--brand-accent); border-color: var(--brand-accent); box-shadow: 0 0 0 6px color-mix(in srgb, var(--brand-accent) 18%, transparent); }
+  .is-now::before { content: ""; position: absolute; left: calc(-1 * var(--s-6) + 7px); top: 16px; height: 100%; border-left: 1px solid var(--brand-accent); }
+  .st-num { grid-column: 1 / span 2; font-size: clamp(3rem, 2rem + 4vw, 6rem); line-height: .8; color: transparent; -webkit-text-stroke: 1px var(--brand-faint); letter-spacing: 0; }
+  .is-now .st-num { -webkit-text-stroke-color: var(--brand-accent); }
+  .st-main { grid-column: 3 / span 4; display: grid; gap: var(--s-2); align-content: start; }
+  .st-name { font-size: var(--t-xl); line-height: 1; }
+  .stage:not(.is-now) .st-name { color: var(--brand-muted); }
+  .st-body { grid-column: 7 / -1; margin: 0; display: grid; gap: var(--s-3); }
+  .st-body div { display: grid; gap: 4px; padding-top: var(--s-2); border-top: 1px solid var(--brand-rule); }
+  .st-body dd { margin: 0; color: #C4CAD6; }
+  .stage:not(.is-now) .st-body dd { color: var(--brand-muted); }
+  .horizon { position: relative; padding-top: var(--s-2); }
+  .horizon .node { border-style: dashed; border-radius: 50%; transform: none; }
+  .horizon p { font-family: var(--brand-display); font-stretch: 112%; font-weight: 600; font-size: var(--t-md); max-width: 40ch; }
+
+  .next { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: var(--s-3) var(--s-6); }
+
+  @media (max-width: 960px) {
+    .why-h, .why-list, .pr h2, .pr-list, .road-head h2, .road-head p { grid-column: 1 / -1; }
+    .st-num { grid-column: 1 / span 3; }
+    .st-main { grid-column: 4 / -1; }
+    .st-body { grid-column: 1 / -1; }
+  }
+  @media (max-width: 560px) {
+    .pr-list { grid-template-columns: 1fr; }
+    .stages { padding-left: var(--s-5); }
+    .node { left: calc(-1 * var(--s-5) + 2px); }
+    .is-now::before { left: calc(-1 * var(--s-5) + 7px); }
+    .s-1, .s-2, .s-3 { padding-bottom: var(--s-6); }
+  }
+</style>
