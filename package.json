@@ -6,7 +6,8 @@
     "dev": "astro dev",
     "build": "astro build",
     "preview": "astro preview",
-    "sync:family": "node scripts/sync-family.mjs rrr"
+    "sync:family": "node scripts/sync-family.mjs rrr",
+    "check:ephemeris": "node scripts/check-ephemeris.ts"
   },
   "dependencies": {
     "@fontsource-variable/archivo": "^5.3.1",

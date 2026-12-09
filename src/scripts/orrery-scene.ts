@@ -1,11 +1,13 @@
 // 3D solar system for the home page hero. Loaded lazily, only when WebGL works and motion is allowed.
-// Schematic: orbits are compressed and sizes exaggerated so everything fits on one screen.
+// Planet angles are true for today (JPL approximate Keplerian elements, see src/lib/ephemeris.ts).
+// Distances are compressed and sizes exaggerated so everything fits on one screen.
 import {
   WebGLRenderer, Scene, PerspectiveCamera, Group, Mesh, SphereGeometry, RingGeometry, MeshStandardMaterial,
   MeshBasicMaterial, PointLight, AmbientLight, BufferGeometry, Float32BufferAttribute, Points, PointsMaterial,
   LineLoop, LineBasicMaterial, LineDashedMaterial, Line, Sprite, SpriteMaterial, CanvasTexture, AdditiveBlending,
   Vector3, Spherical, Raycaster, Vector2, Color, DoubleSide, SRGBColorSpace, type Object3D,
 } from 'three';
+import { longitudes, type PlanetId } from '../lib/ephemeris';
 
 export type TargetId = 'sun' | 'mars' | 'proxima';
 export interface OrreryOptions {
@@ -79,19 +81,18 @@ export function createOrrery(canvas: HTMLCanvasElement, labelLayer: HTMLElement,
   sunHalo.scale.set(70, 70, 1);
   scene.add(sunHalo);
 
-  // Planets: [name, orbit radius, size, colour, period in Earth years]
-  const defs: [string, number, number, number, number][] = [
-    ['mercury', 6, 0.35, 0x8a93a6, 0.241],
-    ['venus', 9, 0.62, 0xc9c2b4, 0.615],
-    ['earth', 12.5, 0.66, 0x9db4d0, 1],
-    ['mars', 16.5, 0.52, ACCENT, 1.881],
-    ['jupiter', 30, 1.7, 0xb9a48c, 11.86],
-    ['saturn', 38, 1.4, 0xcdbf9f, 29.46],
-    ['uranus', 45, 0.95, 0x9fc3c8, 84.0],
-    ['neptune', 51, 0.92, 0x7f95c4, 164.8],
+  // Planets: [name, compressed orbit radius, exaggerated size, colour]
+  const defs: [PlanetId, number, number, number][] = [
+    ['mercury', 6, 0.35, 0x8a93a6],
+    ['venus', 9, 0.62, 0xc9c2b4],
+    ['earth', 12.5, 0.66, 0x9db4d0],
+    ['mars', 16.5, 0.52, ACCENT],
+    ['jupiter', 30, 1.7, 0xb9a48c],
+    ['saturn', 38, 1.4, 0xcdbf9f],
+    ['uranus', 45, 0.95, 0x9fc3c8],
+    ['neptune', 51, 0.92, 0x7f95c4],
   ];
-  const start: Record<string, number> = { mercury: 0.7, venus: 3.6, earth: 2.2, mars: 5.85, jupiter: 4.0, saturn: 0.3, uranus: 2.6, neptune: 5.1 };
-  const planets = defs.map(([name, r, size, color, period]) => {
+  const planets = defs.map(([name, r, size, color]) => {
     const orbit = orbitLine(r, name === 'mars' ? ACCENT : 0x2a303c, name === 'mars' ? 0.6 : 1);
     scene.add(orbit);
     const pivot = new Group();
@@ -104,10 +105,17 @@ export function createOrrery(canvas: HTMLCanvasElement, labelLayer: HTMLElement,
       ring.rotation.x = -Math.PI / 2 + 0.45;
       mesh.add(ring);
     }
-    pivot.rotation.y = start[name] ?? 0;
     scene.add(pivot);
-    return { name, pivot, mesh, speed: TAU / (period * 140) }; // one Earth year = 140 s
+    return { name, pivot, mesh, size };
   });
+  // Ecliptic (x, y, z) maps to scene (x, z, -y): ecliptic north is scene up, so a rotation about y by the
+  // heliocentric longitude puts each planet at its true angle, counter-clockwise seen from the north.
+  const placeAll = (date: Date) => {
+    const lon = longitudes(date);
+    for (const p of planets) p.pivot.rotation.y = (lon[p.name] * Math.PI) / 180;
+  };
+  placeAll(new Date());
+  let lastPlaced = performance.now();
   const byName = Object.fromEntries(planets.map((p) => [p.name, p]));
 
   // Asteroid belt
@@ -148,17 +156,48 @@ export function createOrrery(canvas: HTMLCanvasElement, labelLayer: HTMLElement,
     scene.add(line);
   }
 
-  // Labels (HTML, projected each frame)
-  const labelEls: Record<string, HTMLElement> = {};
-  const labelTargets: Record<string, Object3D> = { sun, mars: byName.mars.mesh, earth: byName.earth.mesh, proxima: proxB };
-  for (const id of Object.keys(labelTargets)) {
-    const el = document.createElement('div');
-    el.className = 'olabel' + (id === 'earth' ? ' is-minor' : '') + (id === 'mars' ? ' is-mars' : '');
-    el.dataset.id = id;
-    el.innerHTML = `<i></i><span>${opts.labels[id as TargetId | 'earth']}</span>`;
-    if (id !== 'earth') el.addEventListener('click', () => opts.onPick(id as TargetId));
-    labelLayer.appendChild(el);
-    labelEls[id] = el;
+  // Labels (HTML, projected each frame): a ring around the body, a leader line and a text tag.
+  // Each tag goes to the first free spot around its body, so tags never sit on the Sun, on a body or on each other.
+  type LabelId = TargetId | 'earth';
+  const order: LabelId[] = ['sun', 'mars', 'proxima', 'earth'];
+  const labelTargets: Record<LabelId, { obj: Object3D; radius: number }> = {
+    sun: { obj: sun, radius: 2.6 * 1.35 },
+    mars: { obj: byName.mars.mesh, radius: byName.mars.size },
+    earth: { obj: byName.earth.mesh, radius: byName.earth.size },
+    proxima: { obj: proxB, radius: 0.42 },
+  };
+  const labels = {} as Record<LabelId, { root: HTMLElement; ring: HTMLElement; lead: HTMLElement; tag: HTMLElement; w: number; h: number; pick: number }>;
+  for (const id of order) {
+    const root = document.createElement('div');
+    root.className = 'olabel' + (id === 'earth' ? ' is-minor' : '') + (id === 'mars' ? ' is-mars' : '') + (id === 'sun' ? ' is-sun' : '');
+    root.dataset.id = id;
+    root.innerHTML = `<i></i><b></b><span>${opts.labels[id]}</span>`;
+    const tag = root.querySelector('span')!;
+    if (id !== 'earth') tag.addEventListener('click', () => opts.onPick(id as TargetId));
+    labelLayer.appendChild(root);
+    labels[id] = { root, ring: root.querySelector('i')!, lead: root.querySelector('b')!, tag, w: 0, h: 0, pick: 0 };
+  }
+  const measure = () => { for (const l of Object.values(labels)) { l.w = l.tag.offsetWidth; l.h = l.tag.offsetHeight; } };
+  measure();
+  document.fonts?.ready.then(measure);
+
+  // Candidate directions (screen radians, y down) and gaps from the body's edge, tried in order
+  const DIRS = [-40, 40, -140, 140, 0, 180, -90, 90].map((d) => (d * Math.PI) / 180);
+  const GAPS = [10, 30, 56];
+  type Rect = { x: number; y: number; w: number; h: number };
+  type Circle = { x: number; y: number; r: number };
+  const hitsRect = (a: Rect, b: Rect) => a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h;
+  const hitsCircle = (a: Rect, c: Circle) => {
+    const nx = Math.max(a.x, Math.min(c.x, a.x + a.w)), ny = Math.max(a.y, Math.min(c.y, a.y + a.h));
+    return (nx - c.x) ** 2 + (ny - c.y) ** 2 < c.r * c.r;
+  };
+  function candidate(c: Circle, k: number, w: number, h: number) {
+    const dir = DIRS[k % DIRS.length], gap = GAPS[Math.floor(k / DIRS.length)];
+    const ux = Math.cos(dir), uy = Math.sin(dir);
+    const px = c.x + ux * (c.r + gap), py = c.y + uy * (c.r + gap);
+    const x = ux > 0.2 ? px : ux < -0.2 ? px - w : px - w / 2;
+    const y = uy > 0.2 ? py : uy < -0.2 ? py - h : py - h / 2;
+    return { rect: { x, y, w, h }, px, py, ex: c.x + ux * (c.r + 2), ey: c.y + uy * (c.r + 2) };
   }
 
   // Camera rig: spherical coordinates around a moving focus point
@@ -183,7 +222,7 @@ export function createOrrery(canvas: HTMLCanvasElement, labelLayer: HTMLElement,
 
   function focusOn(id: TargetId | null) {
     current = id;
-    for (const [k, el] of Object.entries(labelEls)) el.classList.toggle('is-active', k === id);
+    for (const [k, l] of Object.entries(labels)) l.root.classList.toggle('is-active', k === id);
     if (id === 'sun') { sphTo.radius = 22; sphTo.phi = 1.2; }
     else if (id === 'mars') { sphTo.radius = 9; sphTo.phi = 1.25; }
     else if (id === 'proxima') { sphTo.radius = 14; sphTo.phi = 1.15; }
@@ -204,6 +243,7 @@ export function createOrrery(canvas: HTMLCanvasElement, labelLayer: HTMLElement,
   const ray = new Raycaster();
   const ndc = new Vector2();
   const pickables = [sun, byName.mars.mesh, proxB, proxStar];
+  const halfFov = Math.tan((camera.fov * Math.PI) / 360);
   const onUp = (e: PointerEvent) => {
     if (!dragging) return;
     dragging = false;
@@ -232,7 +272,7 @@ export function createOrrery(canvas: HTMLCanvasElement, labelLayer: HTMLElement,
     camera.updateProjectionMatrix();
     fitHome();
   }
-  const ro = new ResizeObserver(resize);
+  const ro = new ResizeObserver(() => { resize(); measure(); });
   ro.observe(canvas);
   resize();
   sph.radius = homeRadius * 1.9; // opening move: drift in from far away
@@ -247,7 +287,7 @@ export function createOrrery(canvas: HTMLCanvasElement, labelLayer: HTMLElement,
     raf = requestAnimationFrame(frame);
     const dt = Math.min(0.05, (now - last) / 1000);
     last = now;
-    for (const p of planets) p.pivot.rotation.y += p.speed * dt;
+    if (now - lastPlaced > 60000) { placeAll(new Date()); lastPlaced = now; } // real motion, far too slow to see
     proxPivot.rotation.y += dt * 0.35;
     sun.rotation.y += dt * 0.05;
 
@@ -262,19 +302,49 @@ export function createOrrery(canvas: HTMLCanvasElement, labelLayer: HTMLElement,
     camera.lookAt(focus);
     renderer.render(scene, camera);
 
-    // Project labels
+    placeLabels();
+  }
+
+  function placeLabels() {
     const w = canvas.clientWidth, h = canvas.clientHeight;
-    for (const [id, obj] of Object.entries(labelTargets)) {
+    const bodies = {} as Record<LabelId, Circle & { on: boolean; near: boolean }>;
+    for (const id of order) {
+      const { obj, radius } = labelTargets[id];
       obj.getWorldPosition(tmp);
-      const dist = tmp.distanceTo(camera.position);
+      const d = tmp.distanceTo(camera.position);
       tmp.project(camera);
-      const el = labelEls[id];
-      const onScreen = tmp.z < 1 && Math.abs(tmp.x) < 1.1 && Math.abs(tmp.y) < 1.1;
-      el.style.opacity = onScreen ? (id === 'earth' && dist < 12 ? '0' : '1') : '0';
-      const sx = ((tmp.x + 1) / 2) * w, sy = ((1 - tmp.y) / 2) * h;
-      const flip = sx > w - el.offsetWidth - 8;
-      el.classList.toggle('is-flip', flip);
-      el.style.transform = `translate3d(${sx}px, ${sy}px, 0)${flip ? ' translateX(calc(-100% + 12px))' : ''}`;
+      const r = Math.max(4, (radius / (d * halfFov)) * (h / 2));
+      bodies[id] = { x: ((tmp.x + 1) / 2) * w, y: ((1 - tmp.y) / 2) * h, r, on: tmp.z < 1 && Math.abs(tmp.x) < 1.05 && Math.abs(tmp.y) < 1.05, near: d < 12 };
+    }
+    const obstacles = order.filter((id) => bodies[id].on).map((id) => ({ x: bodies[id].x, y: bodies[id].y, r: bodies[id].r + 3 }));
+    const placed: Rect[] = [];
+    const total = DIRS.length * GAPS.length;
+    for (const id of order) {
+      const l = labels[id], b = bodies[id];
+      if (!b.on || (id === 'earth' && b.near)) { l.root.style.opacity = '0'; continue; }
+      const free = (k: number) => {
+        const c = candidate(b, k, l.w, l.h), r = c.rect;
+        if (r.x < 4 || r.y < 4 || r.x + r.w > w - 4 || r.y + r.h > h - 4) return null;
+        if (placed.some((p) => hitsRect(r, p)) || obstacles.some((o) => hitsCircle(r, o))) return null;
+        return c;
+      };
+      // Keep last frame's spot while it stays free, so tags do not jump around.
+      let k = l.pick, c = free(k);
+      for (let i = 0; !c && i < total; i++) { k = i; c = free(i); }
+      if (!c) {
+        if (id === 'earth') { l.root.style.opacity = '0'; continue; } // minor label: hide rather than overlap
+        k = 0; c = candidate(b, 0, l.w, l.h);
+      }
+      l.pick = k;
+      placed.push(c.rect);
+      l.root.style.opacity = '1';
+      const ring = Math.max(12, b.r * 2 + 8);
+      l.ring.style.width = l.ring.style.height = `${ring}px`;
+      l.ring.style.transform = `translate3d(${b.x - ring / 2}px, ${b.y - ring / 2}px, 0)`;
+      const dx = c.px - c.ex, dy = c.py - c.ey;
+      l.lead.style.width = `${Math.hypot(dx, dy)}px`;
+      l.lead.style.transform = `translate3d(${c.ex}px, ${c.ey}px, 0) rotate(${Math.atan2(dy, dx)}rad)`;
+      l.tag.style.transform = `translate3d(${c.rect.x}px, ${c.rect.y}px, 0)`;
     }
   }
 
@@ -292,6 +362,8 @@ export function createOrrery(canvas: HTMLCanvasElement, labelLayer: HTMLElement,
 
   return {
     focus: focusOn,
+    /** For automated checks: on-screen rectangles of the label tags. */
+    labelRects: () => Object.fromEntries(order.map((id) => [id, labels[id].tag.getBoundingClientRect()])),
     dispose() {
       cancelAnimationFrame(raf); raf = 0;
       io.disconnect(); ro.disconnect();

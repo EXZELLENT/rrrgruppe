@@ -4,6 +4,7 @@
 import OrreryStill from './OrreryStill.astro';
 import data from '../data/targets.json';
 import { fmt, routes, type Lang } from '../i18n';
+import { earthMars, lightTime } from '../lib/ephemeris';
 interface Props { lang: Lang }
 const { lang } = Astro.props;
 
@@ -14,7 +15,16 @@ const L = {
     lede: 'Wir stehen ganz am Anfang. Es gibt eine Vision und drei Programme, die wir aufbauen wollen: Energie aus dem All, der Weg zum Mars und die Suche nach Leben. Keine Mission, kein Start. Noch nicht.',
     targets: 'Ziele im Sonnensystem',
     hint: 'Ziehen zum Drehen · Ziel wählen',
-    scale: 'Schema, nicht maßstäblich',
+    scale: 'Planeten in heutiger Stellung · Abstände gestaucht',
+    liveK: 'Erde–Mars, heute',
+    liveShort: 'Erde–Mars heute',
+    lightShort: 'Lichtlaufzeit',
+    liveDist: 'Abstand Erde–Mars, heute',
+    liveLight: 'Licht und Funk brauchen heute',
+    liveAt: 'Stand',
+    liveSrc: 'berechnet nach JPL, Approximate Positions of the Planets',
+    mkm: 'Mio. km',
+    au: 'AE',
     overviewTitle: 'Übersicht',
     overview: 'Wählen Sie ein Ziel. Jedes Programm hat einen Ort in diesem Sonnensystem: die Sonne für Energy, den Mars für Mars und einen fernen Exoplaneten für Extraterrestrial.',
     back: 'Zur Übersicht',
@@ -31,7 +41,16 @@ const L = {
     lede: 'We are at the very beginning. There is a vision and three programmes we aim to build: energy from space, the road to Mars and the search for life. No mission, no launch. Not yet.',
     targets: 'Targets in the solar system',
     hint: 'Drag to orbit · pick a target',
-    scale: 'Schematic, not to scale',
+    scale: 'Planets in today’s positions · distances compressed',
+    liveK: 'Earth–Mars, today',
+    liveShort: 'Earth–Mars today',
+    lightShort: 'Light time',
+    liveDist: 'Earth–Mars distance, today',
+    liveLight: 'Light and radio take today',
+    liveAt: 'As of',
+    liveSrc: 'calculated with JPL, Approximate Positions of the Planets',
+    mkm: 'million km',
+    au: 'au',
     overviewTitle: 'Overview',
     overview: 'Pick a target. Each programme has a place in this solar system: the Sun for Energy, Mars for Mars and a distant exoplanet for Extraterrestrial.',
     back: 'Back to overview',
@@ -44,6 +63,11 @@ const L = {
   },
 }[lang];
 
+// Build-time values, so the page reads correctly without JavaScript. The browser replaces them with today's.
+const built = new Date();
+const em = earthMars(built);
+const JPL = 'https://ssd.jpl.nasa.gov/planets/approx_pos.html';
+const dateFmt = (d: Date) => new Intl.DateTimeFormat(lang === 'de' ? 'de-DE' : 'en-GB', { dateStyle: 'medium', timeZone: 'UTC' }).format(d);
 const unit = (u: unknown) => (typeof u === 'string' ? u : u ? (u as Record<Lang, string>)[lang] : '');
 ---
 <section class="hero" aria-labelledby="hero-title" data-orrery data-lang={lang}>
@@ -77,6 +101,11 @@ const unit = (u: unknown) => (typeof u === 'string' ? u : u ? (u as Record<Lang,
         <div class="panel" data-panel="overview">
           <p class="mono muted">{L.overviewTitle}</p>
           <p class="ov">{L.overview}</p>
+          <dl class="live" aria-label={L.liveK}>
+            <div><dt class="mono muted">{L.liveShort}</dt><dd><span class="num" data-live="mkm">{fmt(lang, em.km / 1e6, 1)}</span> <span class="unit">{L.mkm}</span></dd></div>
+            <div><dt class="mono muted">{L.lightShort}</dt><dd><span class="num" data-live="light">{lightTime(em.lightSeconds)}</span></dd></div>
+          </dl>
+          <p class="src">{L.liveAt} <span data-live="date">{dateFmt(built)}</span> · <a href={JPL} rel="noopener" target="_blank">{L.liveSrc}</a></p>
         </div>
         {data.targets.map((t) => (
           <div class="panel" data-panel={t.id} hidden>
@@ -97,8 +126,18 @@ const unit = (u: unknown) => (typeof u === 'string' ? u : u ? (u as Record<Lang,
                   </dd>
                 </div>
               ))}
+              {t.id === 'mars' && <>
+                <div class="row">
+                  <dt class="mono muted">{L.liveDist} · {L.calc}</dt>
+                  <dd><span class="num" data-live="mkm">{fmt(lang, em.km / 1e6, 1)}</span> <span class="unit">{L.mkm}</span> <span class="unit">· <span data-live="au">{fmt(lang, em.au, 3)}</span> {L.au}</span></dd>
+                </div>
+                <div class="row">
+                  <dt class="mono muted">{L.liveLight} · {L.calc}</dt>
+                  <dd><span class="num" data-live="light">{lightTime(em.lightSeconds)}</span></dd>
+                </div>
+              </>}
             </dl>
-            <p class="src">{L.source}: {t.sources.map((s, i) => <>{i > 0 && ' · '}<a href={s.url} rel="noopener" target="_blank">{s.label}</a></>)}</p>
+            <p class="src">{L.source}: {t.sources.map((s, i) => <>{i > 0 && ' · '}<a href={s.url} rel="noopener" target="_blank">{s.label}</a></>)}{t.id === 'mars' && <> · <a href={JPL} rel="noopener" target="_blank">JPL SSD, Approximate Positions of the Planets</a></>}</p>
             <a class="go" href={`${routes.programmes[lang]}#${t.programme}`}>{L.toProgramme} {t.programmeName[lang]} <span class="arr" aria-hidden="true">→</span></a>
           </div>
         ))}
@@ -108,6 +147,7 @@ const unit = (u: unknown) => (typeof u === 'string' ? u : u ? (u as Record<Lang,
 </section>
 
 <script>
+  import { earthMars, lightTime } from '../lib/ephemeris';
   type Id = 'sun' | 'mars' | 'proxima';
   const root = document.querySelector<HTMLElement>('[data-orrery]')!;
   const lang = root.dataset.lang === 'en' ? 'en-GB' : 'de-DE';
@@ -118,6 +158,19 @@ const unit = (u: unknown) => (typeof u === 'string' ? u : u ? (u as Record<Lang,
   const panels = [...root.querySelectorAll<HTMLElement>('[data-panel]')];
   const reduce = matchMedia('(prefers-reduced-motion: reduce)');
   let scene: { focus: (id: Id | null) => void; dispose: () => void } | null = null;
+
+  // Live Earth–Mars distance and light time, recomputed every minute (JPL approximate elements)
+  function live() {
+    const now = new Date(), em = earthMars(now);
+    const nf = (n: number, d: number) => new Intl.NumberFormat(lang, { minimumFractionDigits: d, maximumFractionDigits: d }).format(n);
+    const set = (k: string, v: string) => root.querySelectorAll<HTMLElement>(`[data-live="${k}"]`).forEach((el) => { el.textContent = v; });
+    set('mkm', nf(em.km / 1e6, 1));
+    set('au', nf(em.au, 3));
+    set('light', lightTime(em.lightSeconds));
+    set('date', new Intl.DateTimeFormat(lang, { dateStyle: 'medium', timeStyle: 'short', timeZone: 'UTC' }).format(now) + ' UTC');
+  }
+  live();
+  setInterval(live, 60000);
   let selected: Id | null = null;
 
   // Numbers tick in from zero (skipped under reduced motion)
@@ -169,7 +222,7 @@ const unit = (u: unknown) => (typeof u === 'string' ? u : u ? (u as Record<Lang,
       const names = root.dataset.lang === 'en'
         ? { sun: 'Sun', mars: 'Mars', proxima: 'Proxima b', earth: 'Earth' }
         : { sun: 'Sonne', mars: 'Mars', proxima: 'Proxima b', earth: 'Erde' };
-      scene = createOrrery(canvas, labels, { labels: names, onPick: (id) => { if (id !== selected) select(id, true); } });
+      scene = (window as unknown as { __orrery: unknown }).__orrery = createOrrery(canvas, labels, { labels: names, onPick: (id) => { if (id !== selected) select(id, true); } });
       scene.focus(selected);
       root.classList.add('is-live');
       hint.hidden = false;
@@ -248,17 +301,22 @@ const unit = (u: unknown) => (typeof u === 'string' ? u : u ? (u as Record<Lang,
   .row dd { margin: 0; text-align: right; white-space: nowrap; }
   .num { font-family: var(--font-mono); font-size: var(--t-md); font-variant-numeric: tabular-nums; }
   .unit { font-family: var(--font-mono); font-size: var(--t-xs); color: var(--brand-muted); }
+  .live { margin: var(--s-2) 0 0; display: grid; grid-template-columns: 1fr 1fr; gap: var(--s-3); border-top: 1px dashed var(--brand-rule); padding-top: var(--s-3); }
+  .live div { display: grid; gap: 2px; }
+  .live dd { margin: 0; }
 
   /* Projected labels from the 3D scene */
-  .labels :global(.olabel) { position: absolute; left: 0; top: 0; display: flex; align-items: center; gap: 8px; pointer-events: auto; cursor: pointer;
-    font-family: var(--font-mono); font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--brand-ink);
-    white-space: nowrap; transition: opacity 400ms; will-change: transform; margin: -6px 0 0 -6px; }
-  .labels :global(.olabel i) { width: 12px; height: 12px; border: 1px solid currentColor; border-radius: 50%; opacity: .7; }
-  .labels :global(.olabel span) { padding: 2px 6px; background: rgba(7,8,11,.6); }
+  .labels :global(.olabel) { position: absolute; inset: 0 auto auto 0; width: 0; height: 0; opacity: 0; transition: opacity 400ms;
+    font-family: var(--font-mono); font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--brand-ink); }
+  .labels :global(.olabel > *) { position: absolute; left: 0; top: 0; will-change: transform; }
+  .labels :global(.olabel i) { box-sizing: border-box; border: 1px solid currentColor; border-radius: 50%; opacity: .7; }
+  .labels :global(.olabel.is-sun i) { display: none; }
+  .labels :global(.olabel b) { height: 1px; background: currentColor; opacity: .55; transform-origin: 0 50%; }
+  .labels :global(.olabel span) { padding: 2px 6px; background: rgba(7,8,11,.7); white-space: nowrap; pointer-events: auto; cursor: pointer; line-height: 1.4; }
   .labels :global(.olabel.is-mars) { color: var(--brand-accent); }
-  .labels :global(.olabel.is-flip) { flex-direction: row-reverse; }
-  .labels :global(.olabel.is-minor) { color: var(--brand-muted); pointer-events: none; }
-  .labels :global(.olabel.is-active i) { border-radius: 0; transform: rotate(45deg); opacity: 1; }
+  .labels :global(.olabel.is-minor) { color: var(--brand-muted); }
+  .labels :global(.olabel.is-minor span) { pointer-events: none; cursor: default; }
+  .labels :global(.olabel.is-active i) { border-radius: 0; opacity: 1; }
 
   @media (max-width: 960px) {
     .hero { min-height: auto; display: flex; flex-direction: column; }

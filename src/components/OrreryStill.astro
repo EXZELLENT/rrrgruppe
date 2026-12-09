@@ -1,43 +1,32 @@
 ---
 // Still image of the solar system: shown for reduced motion, without WebGL, and while the 3D scene loads.
-// Same layout logic as the 3D scene (compressed orbits, not to scale).
+// Planet angles are today's true positions (JPL approximate elements); distances are compressed, sizes exaggerated.
+// Built for the build date; a small script moves planets and labels to the current date (no animation).
 import type { Lang } from '../i18n';
+import { W, H, CX as cx, CY as cy, K as k, TILT as tilt, RADII, SIZES, PROX as px, layout } from '../lib/still-layout';
+import { PLANETS } from '../lib/ephemeris';
 interface Props { lang: Lang }
 const { lang } = Astro.props;
 
-const W = 1600, H = 900, cx = 900, cy = 520, k = 13, tilt = 0.34;
-const planets = [
-  { id: 'mercury', r: 6, a: 40, size: 4, fill: '#8A93A6' },
-  { id: 'venus', r: 9, a: 205, size: 7, fill: '#C9C2B4' },
-  { id: 'earth', r: 12.5, a: 125, size: 7.5, fill: '#9DB4D0' },
-  { id: 'mars', r: 16.5, a: 335, size: 6.5, fill: '#E4572E' },
-  { id: 'jupiter', r: 30, a: 300, size: 17, fill: '#B9A48C' },
-  { id: 'saturn', r: 38, a: 18, size: 14, fill: '#CDBF9F' },
-  { id: 'uranus', r: 45, a: 148, size: 9, fill: '#9FC3C8' },
-  { id: 'neptune', r: 51, a: 290, size: 9, fill: '#7F95C4' },
-].map((p) => {
-  const rad = (p.a * Math.PI) / 180;
-  return { ...p, x: cx + p.r * k * Math.cos(rad), y: cy + p.r * k * tilt * Math.sin(rad) };
-});
-const pos = Object.fromEntries(planets.map((p) => [p.id, p]));
+const fills: Record<string, string> = { mercury: '#8A93A6', venus: '#C9C2B4', earth: '#9DB4D0', mars: '#E4572E', jupiter: '#B9A48C', saturn: '#CDBF9F', uranus: '#9FC3C8', neptune: '#7F95C4' };
+
+const L = lang === 'de'
+  ? { sun: 'Sonne · Energy', mars: 'Mars', earth: 'Erde', prox: 'Proxima b · Extraterrestrial', dist: '4,24 Lj', title: 'Das Sonnensystem mit den Planeten in ihrer heutigen Stellung, Abstände gestaucht, und den drei Programmen: Sonne (Energy), Mars (Mars) und der Exoplanet Proxima Centauri b (Extraterrestrial), nicht maßstäblich.' }
+  : { sun: 'Sun · Energy', mars: 'Mars', earth: 'Earth', prox: 'Proxima b · Extraterrestrial', dist: '4.24 ly', title: 'The solar system with the planets in today’s positions, distances compressed, and the three programmes: the Sun (Energy), Mars (Mars) and the exoplanet Proxima Centauri b (Extraterrestrial), not to scale.' };
+const text = { sun: L.sun.toUpperCase(), mars: L.mars.toUpperCase(), earth: L.earth.toUpperCase(), prox: L.prox.toUpperCase(), dist: L.dist };
+const lay = layout(new Date(), text);
 
 // Deterministic star field
 let seed = 7;
 const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
 const stars = Array.from({ length: 220 }, () => ({ x: rnd() * W, y: rnd() * H, r: rnd() * rnd() * 1.6 + 0.3, o: 0.25 + rnd() * 0.6 }));
-
-// Asteroid belt dots
 const belt = Array.from({ length: 260 }, () => {
   const a = rnd() * Math.PI * 2, r = (20 + rnd() * 3.2) * k;
   return { x: cx + r * Math.cos(a), y: cy + r * tilt * Math.sin(a), o: 0.15 + rnd() * 0.3 };
 });
-
-const px = { x: 1390, y: 130 }; // Proxima system, far away (not to scale)
-const L = lang === 'de'
-  ? { sun: 'Sonne · Energy', mars: 'Mars', earth: 'Erde', prox: 'Proxima b · Extraterrestrial', note: 'Schema, nicht maßstäblich', dist: '4,24 Lj', title: 'Schematische Darstellung des Sonnensystems mit den drei Programmen: Sonne (Energy), Mars (Mars) und dem Exoplaneten Proxima Centauri b (Extraterrestrial).' }
-  : { sun: 'Sun · Energy', mars: 'Mars', earth: 'Earth', prox: 'Proxima b · Extraterrestrial', note: 'Schematic, not to scale', dist: '4.24 ly', title: 'Schematic view of the solar system with the three programmes: the Sun (Energy), Mars (Mars) and the exoplanet Proxima Centauri b (Extraterrestrial).' };
+const ml = lay.mars, el = lay.earth;
 ---
-<svg class="still" viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="xMidYMid slice" role="img" aria-label={L.title}>
+<svg class="still" viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="xMidYMid slice" role="img" aria-label={L.title} data-still-svg data-text={JSON.stringify(text)}>
   <defs>
     <radialGradient id="sunGlow">
       <stop offset="0" stop-color="#FFF4E0" stop-opacity=".9" />
@@ -59,8 +48,8 @@ const L = lang === 'de'
     {stars.map((s) => <circle cx={s.x.toFixed(1)} cy={s.y.toFixed(1)} r={s.r.toFixed(2)} fill="#E9ECF2" opacity={s.o.toFixed(2)} />)}
   </g>
   <g fill="none" stroke="#2A303C" stroke-width="1" aria-hidden="true">
-    {planets.map((p) => (
-      <ellipse cx={cx} cy={cy} rx={p.r * k} ry={p.r * k * tilt} stroke={p.id === 'mars' ? '#E4572E' : undefined} stroke-opacity={p.id === 'mars' ? 0.55 : 1} />
+    {PLANETS.map((id) => (
+      <ellipse cx={cx} cy={cy} rx={RADII[id] * k} ry={RADII[id] * k * tilt} stroke={id === 'mars' ? '#E4572E' : undefined} stroke-opacity={id === 'mars' ? 0.55 : 1} />
     ))}
   </g>
   <g aria-hidden="true">{belt.map((b) => <circle cx={b.x.toFixed(1)} cy={b.y.toFixed(1)} r="0.9" fill="#8A93A6" opacity={b.o.toFixed(2)} />)}</g>
@@ -71,11 +60,11 @@ const L = lang === 'de'
   <circle cx={cx} cy={cy} r="26" fill="#FFF1D6" aria-hidden="true" />
 
   <g aria-hidden="true">
-    {planets.map((p) => (
-      <g>
-        {p.id === 'saturn' && <ellipse cx={p.x} cy={p.y} rx={p.size * 2.2} ry={p.size * 0.55} fill="none" stroke="#CDBF9F" stroke-opacity=".6" stroke-width="2" />}
-        <circle cx={p.x} cy={p.y} r={p.size} fill={p.fill} />
-        <circle cx={p.x} cy={p.y} r={p.size} fill="url(#shade)" />
+    {PLANETS.map((id) => (
+      <g data-planet={id} transform={`translate(${lay.pts[id].x.toFixed(1)} ${lay.pts[id].y.toFixed(1)})`}>
+        {id === 'saturn' && <ellipse rx={SIZES[id] * 2.2} ry={SIZES[id] * 0.55} fill="none" stroke="#CDBF9F" stroke-opacity=".6" stroke-width="2" />}
+        <circle r={SIZES[id]} fill={fills[id]} />
+        <circle r={SIZES[id]} fill="url(#shade)" />
       </g>
     ))}
   </g>
@@ -88,13 +77,32 @@ const L = lang === 'de'
   </g>
 
   <g class="still-labels" font-family="DM Mono, ui-monospace, monospace" font-size="17" letter-spacing="1.5" fill="#E9ECF2" aria-hidden="true">
-    <g data-still="sun"><line x1={cx + 30} y1={cy - 30} x2={cx + 80} y2={cy - 80} stroke="#8A93A6" /><text x={cx + 88} y={cy - 84}>{L.sun.toUpperCase()}</text></g>
-    <g data-still="mars"><line x1={pos.mars.x + 8} y1={pos.mars.y + 8} x2={pos.mars.x + 46} y2={pos.mars.y + 46} stroke="#E4572E" /><text x={pos.mars.x + 52} y={pos.mars.y + 62} fill="#E4572E">{L.mars.toUpperCase()}</text></g>
-    <g data-still="earth"><text x={pos.earth.x + 14} y={pos.earth.y + 26} fill="#8A93A6">{L.earth.toUpperCase()}</text></g>
-    <g data-still="proxima"><line x1={px.x - 30} y1={px.y + 10} x2={px.x - 66} y2={px.y + 46} stroke="#8A93A6" /><text x={px.x - 72} y={px.y + 62} text-anchor="end">{L.prox.toUpperCase()}</text></g>
-    <text x={(cx + px.x) / 2 + 16} y={(cy + px.y) / 2 + 22} fill="#8A93A6">{L.dist}</text>
+    <g><line x1={lay.prox.lx1} y1={lay.prox.ly1} x2={lay.prox.lx2} y2={lay.prox.ly2} stroke="#8A93A6" /><text x={lay.prox.x} y={lay.prox.y} text-anchor={lay.prox.anchor}>{lay.prox.text}</text></g>
+    <g data-still-label="sun"><line x1={lay.sun.lx1} y1={lay.sun.ly1} x2={lay.sun.lx2} y2={lay.sun.ly2} stroke="#8A93A6" /><text x={lay.sun.x} y={lay.sun.y} text-anchor={lay.sun.anchor}>{lay.sun.text}</text></g>
+    <g data-still-label="mars"><line x1={ml.lx1} y1={ml.ly1} x2={ml.lx2} y2={ml.ly2} stroke="#E4572E" /><text x={ml.x} y={ml.y} text-anchor={ml.anchor} fill="#E4572E">{ml.text}</text></g>
+    <g data-still-label="earth"><line x1={el.lx1} y1={el.ly1} x2={el.lx2} y2={el.ly2} stroke="#8A93A6" /><text x={el.x} y={el.y} text-anchor={el.anchor} fill="#8A93A6">{el.text}</text></g>
+    <text data-still-dist x={lay.dist.x} y={lay.dist.y} fill="#8A93A6">{L.dist}</text>
   </g>
 </svg>
+
+<script>
+  import { layout } from '../lib/still-layout';
+  import type { PlanetId } from '../lib/ephemeris';
+  // Move the planets to where they stand right now. A redraw, not an animation, so it also runs under reduced motion.
+  document.querySelectorAll<SVGSVGElement>('[data-still-svg]').forEach((svg) => {
+    const lay = layout(new Date(), JSON.parse(svg.dataset.text!));
+    for (const [id, p] of Object.entries(lay.pts)) svg.querySelector(`[data-planet="${id as PlanetId}"]`)?.setAttribute('transform', `translate(${p.x.toFixed(1)} ${p.y.toFixed(1)})`);
+    const dt = svg.querySelector('[data-still-dist]');
+    dt?.setAttribute('x', String(lay.dist.x)); dt?.setAttribute('y', String(lay.dist.y));
+    for (const id of ['sun', 'mars', 'earth'] as const) {
+      const g = svg.querySelector(`[data-still-label="${id}"]`), l = lay[id];
+      if (!g) continue;
+      const line = g.querySelector('line')!, text = g.querySelector('text')!;
+      line.setAttribute('x1', String(l.lx1)); line.setAttribute('y1', String(l.ly1)); line.setAttribute('x2', String(l.lx2)); line.setAttribute('y2', String(l.ly2));
+      text.setAttribute('x', String(l.x)); text.setAttribute('y', String(l.y)); text.setAttribute('text-anchor', l.anchor);
+    }
+  });
+</script>
 
 <style>
   .still { width: 100%; height: 100%; }
