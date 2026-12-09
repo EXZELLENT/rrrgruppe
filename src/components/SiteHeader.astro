@@ -1,0 +1,74 @@
+---
+import { routes, ui, type Lang, type RouteKey } from '../i18n';
+interface Props { lang: Lang; route: RouteKey }
+const { lang, route } = Astro.props;
+const t = ui[lang];
+const other: Lang = lang === 'de' ? 'en' : 'de';
+---
+<header class="hdr">
+  <div class="wrap hdr-in">
+    <a class="brand" href={routes.home[lang]} aria-label="RRR Gruppe, Start">
+      <svg class="mark" viewBox="0 0 32 32" width="28" height="28" aria-hidden="true">
+        <circle cx="16" cy="16" r="11.5" fill="none" stroke="currentColor" stroke-opacity=".35" />
+        <circle cx="16" cy="16" r="3.6" fill="currentColor" />
+        <circle class="mark-mars" cx="24.1" cy="7.9" r="2.6" />
+      </svg>
+      <span class="word">RRR&nbsp;Gruppe</span>
+    </a>
+
+    <p class="status mono" aria-label={`${t.status}: ${t.statusValue}`}>
+      <span class="dot" aria-hidden="true"></span>
+      <span class="muted" aria-hidden="true">{t.status}</span>
+      <span aria-hidden="true">{t.statusValue}</span>
+    </p>
+
+    <nav class="nav" aria-label={t.nav}>
+      <a href={routes.programmes[lang]} aria-current={route === 'programmes' ? 'page' : undefined}>{t.programmes}</a>
+      <span class="clock mono muted" aria-hidden="true" data-clock>--:--:-- {t.utc}</span>
+      <a class="lang mono" href={routes[route][other]} hreflang={other} lang={other} aria-label={t.switchLabel}>{t.switchShort}</a>
+    </nav>
+  </div>
+</header>
+
+<script>
+  const el = document.querySelector<HTMLElement>('[data-clock]');
+  if (el) {
+    const tick = () => { el.textContent = new Date().toISOString().slice(11, 19) + ' UTC'; };
+    tick();
+    setInterval(tick, 1000);
+  }
+</script>
+
+<style>
+  .hdr { position: sticky; top: 0; z-index: 50; height: var(--header-h);
+    background: color-mix(in srgb, var(--brand-bg) 78%, transparent);
+    backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+    border-bottom: 1px solid color-mix(in srgb, var(--brand-rule) 70%, transparent); }
+  .hdr-in { height: 100%; display: flex; align-items: center; gap: var(--s-5); }
+  .brand { display: inline-flex; align-items: center; gap: var(--s-2); text-decoration: none; }
+  .mark { color: var(--brand-ink); }
+  .mark-mars { fill: var(--brand-accent); transform-origin: 16px 16px; }
+  @media (prefers-reduced-motion: no-preference) { .mark-mars { animation: orbit 24s linear infinite; } }
+  @keyframes orbit { to { transform: rotate(360deg); } }
+  .word { font-family: var(--brand-display); font-stretch: 125%; font-weight: 700; font-size: 0.95rem; letter-spacing: 0.04em; text-transform: uppercase; }
+
+  .status { display: flex; align-items: center; gap: var(--s-2); margin: 0; }
+  .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--brand-accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--brand-accent) 22%, transparent); }
+
+  .nav { margin-left: auto; display: flex; align-items: center; gap: var(--s-4); }
+  .nav a { text-decoration: none; font-size: var(--t-sm); padding-block: var(--s-2); }
+  .nav a[aria-current="page"] { box-shadow: inset 0 -1px 0 var(--brand-accent); }
+  .nav a:hover { color: var(--brand-accent); }
+  .lang { border: 1px solid var(--brand-rule); padding: 6px 10px !important; border-radius: var(--radius-s); min-width: 44px; text-align: center; }
+  .lang:hover { border-color: var(--brand-accent); }
+  .clock { font-variant-numeric: tabular-nums; min-width: 13ch; }
+
+  @media (max-width: 900px) { .clock { display: none; } }
+  @media (max-width: 560px) {
+    .hdr-in { gap: var(--s-3); }
+    .status .muted { display: none; }
+    .status { font-size: 0.7rem; }
+    .word { font-size: 0.8rem; }
+  }
+  @media (max-width: 380px) { .status { display: none; } }
+</style>

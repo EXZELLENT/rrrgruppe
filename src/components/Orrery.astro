@@ -1,0 +1,282 @@
+---
+// Home page hero: the orbitable solar system plus an accessible target console.
+// The still image renders first; the WebGL island replaces it when motion is allowed and WebGL works.
+import OrreryStill from './OrreryStill.astro';
+import data from '../data/targets.json';
+import { fmt, routes, type Lang } from '../i18n';
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+
+const L = {
+  de: {
+    eyebrow: 'RRR Gruppe · Raumfahrt in der Exzellent Gruppe',
+    h1: ['Der weite Weg', 'hinaus.'],
+    lede: 'Wir stehen ganz am Anfang. Es gibt eine Vision und drei Programme, die wir aufbauen wollen: Energie aus dem All, der Weg zum Mars und die Suche nach Leben. Keine Mission, kein Start. Noch nicht.',
+    targets: 'Ziele im Sonnensystem',
+    hint: 'Ziehen zum Drehen · Ziel wählen',
+    scale: 'Schema, nicht maßstäblich',
+    overviewTitle: 'Übersicht',
+    overview: 'Wählen Sie ein Ziel. Jedes Programm hat einen Ort in diesem Sonnensystem: die Sonne für Energy, den Mars für Mars und einen fernen Exoplaneten für Extraterrestrial.',
+    back: 'Zur Übersicht',
+    programme: 'Programm',
+    toProgramme: 'Zum Programm',
+    source: 'Quelle',
+    calc: 'berechnet',
+    loading: '3D-Ansicht wird geladen',
+    labels: { sun: 'Sonne', mars: 'Mars', proxima: 'Proxima b', earth: 'Erde' },
+  },
+  en: {
+    eyebrow: 'RRR Gruppe · Space within Exzellent Gruppe',
+    h1: ['The long way', 'out.'],
+    lede: 'We are at the very beginning. There is a vision and three programmes we aim to build: energy from space, the road to Mars and the search for life. No mission, no launch. Not yet.',
+    targets: 'Targets in the solar system',
+    hint: 'Drag to orbit · pick a target',
+    scale: 'Schematic, not to scale',
+    overviewTitle: 'Overview',
+    overview: 'Pick a target. Each programme has a place in this solar system: the Sun for Energy, Mars for Mars and a distant exoplanet for Extraterrestrial.',
+    back: 'Back to overview',
+    programme: 'Programme',
+    toProgramme: 'Go to programme',
+    source: 'Source',
+    calc: 'calculated',
+    loading: 'Loading 3D view',
+    labels: { sun: 'Sun', mars: 'Mars', proxima: 'Proxima b', earth: 'Earth' },
+  },
+}[lang];
+
+const unit = (u: unknown) => (typeof u === 'string' ? u : u ? (u as Record<Lang, string>)[lang] : '');
+---
+<section class="hero" aria-labelledby="hero-title" data-orrery data-lang={lang}>
+  <div class="stage" data-stage>
+    <div class="still-wrap" data-still-wrap><OrreryStill lang={lang} /></div>
+    <canvas class="gl" data-canvas aria-hidden="true" tabindex="-1"></canvas>
+    <div class="labels" data-labels aria-hidden="true"></div>
+    <div class="scrim" aria-hidden="true"></div>
+    <p class="stage-note mono muted" aria-hidden="true"><span data-hint hidden>{L.hint} · </span>{L.scale}</p>
+  </div>
+
+  <div class="wrap overlay">
+    <div class="intro">
+      <p class="mono muted eyebrow">{L.eyebrow}</p>
+      <h1 id="hero-title" class="title">{L.h1[0]}<br /><span>{L.h1[1]}</span></h1>
+      <p class="lede">{L.lede}</p>
+    </div>
+
+    <div class="console">
+      <div class="targets" role="group" aria-label={L.targets}>
+        {data.targets.map((t, i) => (
+          <button type="button" class="tgt" data-target={t.id} aria-pressed="false" aria-controls="readout">
+            <span class="mono tgt-n">0{i + 1}</span>
+            <span class="tgt-name">{t.id === 'proxima' ? 'Proxima b' : t.name[lang]}</span>
+            <span class="mono tgt-prog"><span aria-hidden="true">→ </span>{t.programmeName[lang]}</span>
+          </button>
+        ))}
+      </div>
+
+      <div class="readout reticle" id="readout" aria-live="polite">
+        <div class="panel" data-panel="overview">
+          <p class="mono muted">{L.overviewTitle}</p>
+          <p class="ov">{L.overview}</p>
+        </div>
+        {data.targets.map((t) => (
+          <div class="panel" data-panel={t.id} hidden>
+            <div class="panel-head">
+              <p class="mono accent">{t.code} · {L.programme} {t.programmeName[lang]}</p>
+              <button type="button" class="back mono" data-back>{L.back}</button>
+            </div>
+            <h2 class="panel-q">{t.question[lang]}</h2>
+            <dl class="rows">
+              {t.rows.map((r) => (
+                <div class="row">
+                  <dt class="mono muted">{r.label[lang]}{r.calc && <span> · {L.calc}</span>}</dt>
+                  <dd>
+                    {'value' in r && typeof r.value === 'number'
+                      ? <span class="num" data-tick={r.value} data-digits={r.digits}>{fmt(lang, r.value, r.digits)}</span>
+                      : <span class="num">{(r as { text: Record<Lang, string> }).text[lang]}</span>}
+                    {' '}<span class="unit">{unit((r as { unit?: unknown }).unit)}</span>
+                  </dd>
+                </div>
+              ))}
+            </dl>
+            <p class="src">{L.source}: {t.sources.map((s, i) => <>{i > 0 && ' · '}<a href={s.url} rel="noopener" target="_blank">{s.label}</a></>)}</p>
+            <a class="go" href={`${routes.programmes[lang]}#${t.programme}`}>{L.toProgramme} {t.programmeName[lang]} <span class="arr" aria-hidden="true">→</span></a>
+          </div>
+        ))}
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+  type Id = 'sun' | 'mars' | 'proxima';
+  const root = document.querySelector<HTMLElement>('[data-orrery]')!;
+  const lang = root.dataset.lang === 'en' ? 'en-GB' : 'de-DE';
+  const canvas = root.querySelector<HTMLCanvasElement>('[data-canvas]')!;
+  const labels = root.querySelector<HTMLElement>('[data-labels]')!;
+  const hint = root.querySelector<HTMLElement>('[data-hint]')!;
+  const buttons = [...root.querySelectorAll<HTMLButtonElement>('[data-target]')];
+  const panels = [...root.querySelectorAll<HTMLElement>('[data-panel]')];
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)');
+  let scene: { focus: (id: Id | null) => void; dispose: () => void } | null = null;
+  let selected: Id | null = null;
+
+  // Numbers tick in from zero (skipped under reduced motion)
+  function tick(panel: HTMLElement) {
+    if (reduce.matches) return;
+    panel.querySelectorAll<HTMLElement>('[data-tick]').forEach((el, i) => {
+      const to = Number(el.dataset.tick), d = Number(el.dataset.digits || 0);
+      const nf = new Intl.NumberFormat(lang, { minimumFractionDigits: d, maximumFractionDigits: d });
+      const t0 = performance.now() + i * 120, dur = 1100;
+      const step = (now: number) => {
+        const k = Math.min(1, Math.max(0, (now - t0) / dur));
+        const e = 1 - Math.pow(1 - k, 4);
+        el.textContent = nf.format(to * e);
+        if (k < 1) requestAnimationFrame(step);
+      };
+      requestAnimationFrame(step);
+    });
+  }
+
+  function select(id: Id | null, fromScene = false) {
+    if (id === selected && !fromScene) id = null; // pressing an active target toggles back to overview
+    selected = id;
+    buttons.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.target === id)));
+    let shown: HTMLElement | undefined;
+    panels.forEach((p) => { const on = p.dataset.panel === (id ?? 'overview'); p.hidden = !on; if (on) shown = p; });
+    if (shown && id) tick(shown);
+    root.dataset.selected = id ?? '';
+    scene?.focus(id);
+  }
+
+  buttons.forEach((b) => b.addEventListener('click', () => select(b.dataset.target as Id)));
+  root.querySelectorAll('[data-back]').forEach((b) => b.addEventListener('click', () => {
+    select(null);
+    buttons[0]?.focus();
+  }));
+
+  function hasWebGL() {
+    try {
+      const c = document.createElement('canvas');
+      return !!(window.WebGLRenderingContext && (c.getContext('webgl2') || c.getContext('webgl')));
+    } catch { return false; }
+  }
+
+  async function start() {
+    if (scene || reduce.matches || !hasWebGL()) return;
+    try {
+      const { createOrrery } = await import('../scripts/orrery-scene');
+      if (reduce.matches) return;
+      const names = root.dataset.lang === 'en'
+        ? { sun: 'Sun', mars: 'Mars', proxima: 'Proxima b', earth: 'Earth' }
+        : { sun: 'Sonne', mars: 'Mars', proxima: 'Proxima b', earth: 'Erde' };
+      scene = createOrrery(canvas, labels, { labels: names, onPick: (id) => { if (id !== selected) select(id, true); } });
+      scene.focus(selected);
+      root.classList.add('is-live');
+      hint.hidden = false;
+    } catch (err) {
+      console.warn('3D view unavailable, keeping the still image.', err);
+      scene = null;
+    }
+  }
+
+  function stop() {
+    scene?.dispose();
+    scene = null;
+    root.classList.remove('is-live');
+    hint.hidden = true;
+  }
+
+  reduce.addEventListener('change', () => (reduce.matches ? stop() : start()));
+
+  // Load the 3D island after the page is idle so it never blocks first paint.
+  const later = (fn: () => void) => ('requestIdleCallback' in window ? requestIdleCallback(fn, { timeout: 2500 }) : setTimeout(fn, 600));
+  if (document.readyState === 'complete') later(start);
+  else addEventListener('load', () => later(start), { once: true });
+</script>
+
+<style>
+  .hero { position: relative; min-height: calc(100svh - var(--header-h)); display: grid; isolation: isolate; overflow: hidden; }
+  .stage { position: absolute; inset: 0; z-index: -1; }
+  .still-wrap, .gl, .labels { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .gl { opacity: 0; transition: opacity 1600ms var(--ease-out); touch-action: pan-y; cursor: grab; display: block; }
+  .gl:active { cursor: grabbing; }
+  .still-wrap { transition: opacity 1600ms var(--ease-out); }
+  .is-live .gl { opacity: 1; }
+  .is-live .still-wrap { opacity: 0; }
+  .labels { pointer-events: none; overflow: hidden; }
+  .scrim { position: absolute; inset: 0; pointer-events: none;
+    background: linear-gradient(90deg, rgba(7,8,11,.88) 0%, rgba(7,8,11,.55) 32%, rgba(7,8,11,0) 58%),
+                linear-gradient(0deg, rgba(7,8,11,.9) 0%, rgba(7,8,11,0) 30%); }
+  .stage-note { position: absolute; left: max(var(--gutter), calc((100% - var(--page-max)) / 2 + var(--gutter))); top: var(--s-4); margin: 0; }
+
+  .overlay { position: relative; display: grid; grid-template-columns: repeat(12, 1fr); column-gap: var(--s-4);
+    align-content: space-between; padding-block: var(--s-7) var(--s-5); width: 100%; pointer-events: none; }
+  .overlay > * { pointer-events: auto; }
+  .intro { grid-column: 1 / span 6; }
+  .eyebrow { margin-bottom: var(--s-4); }
+  .title { font-size: clamp(2.6rem, 1.2rem + 4.2vw, 5rem); line-height: 0.98; letter-spacing: -0.03em; font-weight: 800; }
+  .title span { color: var(--brand-accent); }
+  .lede { margin-top: var(--s-5); max-width: 40ch; color: #C4CAD6; font-size: var(--t-md); }
+
+  .console { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(12, 1fr); column-gap: var(--s-4); align-items: end; margin-top: var(--s-6); }
+  .targets { grid-column: 1 / span 7; display: grid; grid-template-columns: repeat(3, 1fr); border-top: 1px solid var(--brand-rule); }
+  .tgt { all: unset; box-sizing: border-box; cursor: pointer; display: grid; gap: 2px; padding: var(--s-3) var(--s-3) var(--s-3) 0;
+    border-top: 2px solid transparent; margin-top: -1px; transition: border-color var(--dur-fast) var(--ease-out); min-height: 44px; }
+  .tgt + .tgt { padding-left: var(--s-3); border-left: 1px solid var(--brand-rule); }
+  .tgt-n { color: var(--brand-muted); }
+  .tgt-name { font-family: var(--brand-display); font-stretch: 125%; font-weight: 700; font-size: var(--t-md); line-height: 1.15; }
+  .tgt-prog { color: var(--brand-muted); }
+  .tgt:hover { border-top-color: var(--brand-muted); }
+  .tgt[aria-pressed="true"] { border-top-color: var(--brand-accent); }
+  .tgt[aria-pressed="true"] .tgt-n { color: var(--brand-accent); }
+  .tgt:focus-visible { outline: 2px solid var(--brand-accent); outline-offset: 2px; }
+
+  .readout { grid-column: 8 / -1; padding: var(--s-4); background: color-mix(in srgb, var(--brand-bg) 72%, transparent);
+    backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); border: 1px solid var(--brand-rule); min-height: 180px; }
+  .panel { display: grid; gap: var(--s-3); }
+  .panel[hidden] { display: none; }
+  .panel-head { display: flex; justify-content: space-between; align-items: baseline; gap: var(--s-3); }
+  .panel-head p { margin: 0; }
+  .back { all: unset; cursor: pointer; font-family: var(--font-mono); font-size: var(--t-xs); letter-spacing: 0.06em; text-transform: uppercase; color: var(--brand-muted); padding: 6px 0; }
+  .back:hover { color: var(--brand-ink); }
+  .back:focus-visible { outline: 2px solid var(--brand-accent); outline-offset: 2px; }
+  .panel-q { font-size: var(--t-md); line-height: 1.25; font-stretch: 112%; }
+  .ov { color: #C4CAD6; }
+  .rows { margin: 0; display: grid; }
+  .row { display: flex; justify-content: space-between; align-items: baseline; gap: var(--s-3); padding-block: 6px; border-top: 1px dashed var(--brand-rule); }
+  .row dt span { color: var(--brand-muted); }
+  .row dd { margin: 0; text-align: right; white-space: nowrap; }
+  .num { font-family: var(--font-mono); font-size: var(--t-md); font-variant-numeric: tabular-nums; }
+  .unit { font-family: var(--font-mono); font-size: var(--t-xs); color: var(--brand-muted); }
+
+  /* Projected labels from the 3D scene */
+  .labels :global(.olabel) { position: absolute; left: 0; top: 0; display: flex; align-items: center; gap: 8px; pointer-events: auto; cursor: pointer;
+    font-family: var(--font-mono); font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--brand-ink);
+    white-space: nowrap; transition: opacity 400ms; will-change: transform; margin: -6px 0 0 -6px; }
+  .labels :global(.olabel i) { width: 12px; height: 12px; border: 1px solid currentColor; border-radius: 50%; opacity: .7; }
+  .labels :global(.olabel span) { padding: 2px 6px; background: rgba(7,8,11,.6); }
+  .labels :global(.olabel.is-mars) { color: var(--brand-accent); }
+  .labels :global(.olabel.is-flip) { flex-direction: row-reverse; }
+  .labels :global(.olabel.is-minor) { color: var(--brand-muted); pointer-events: none; }
+  .labels :global(.olabel.is-active i) { border-radius: 0; transform: rotate(45deg); opacity: 1; }
+
+  @media (max-width: 960px) {
+    .hero { min-height: auto; display: flex; flex-direction: column; }
+    .overlay { display: contents; }
+    .intro { order: 1; padding: var(--s-7) var(--gutter) var(--s-3); }
+    .stage { order: 2; position: relative; inset: auto; z-index: 0; aspect-ratio: 1 / 1; max-height: 70svh; width: 100%; }
+    .scrim { background: linear-gradient(0deg, rgba(7,8,11,1) 0%, rgba(7,8,11,0) 18%), linear-gradient(180deg, rgba(7,8,11,1) 0%, rgba(7,8,11,0) 18%); }
+    .stage-note { top: auto; bottom: var(--s-3); left: var(--gutter); right: auto; }
+    .console { order: 3; display: block; margin-top: 0; padding: 0 var(--gutter) var(--s-7); }
+    .readout { margin-top: var(--s-4); }
+  }
+  @media (max-width: 560px) {
+    .targets { grid-template-columns: 1fr; }
+    .stage-note [data-hint] { display: none; }
+    .tgt + .tgt { padding-left: 0; border-left: 0; border-top: 1px solid var(--brand-rule); margin-top: 0; }
+    .tgt { grid-template-columns: 3ch 1fr auto; align-items: baseline; gap: var(--s-2); }
+    .tgt[aria-pressed="true"] { border-top-color: var(--brand-accent); }
+    .row { flex-direction: column; gap: 0; }
+    .row dd { text-align: left; }
+  }
+</style>
