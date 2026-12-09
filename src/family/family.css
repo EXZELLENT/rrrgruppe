@@ -1,0 +1,26 @@
+/* Exzellent Gruppe web family: shared skeleton. Brand files (gruppe/zellingo/rrr.css) set the --brand-* values. */
+:root {
+  /* spacing: 8 px scale */
+  --s-1: 4px; --s-2: 8px; --s-3: 16px; --s-4: 24px; --s-5: 32px; --s-6: 48px; --s-7: 64px; --s-8: 96px; --s-9: 128px;
+  /* type scale (fluid, 1.25 ratio) */
+  --t-xs: 0.8rem; --t-sm: 0.9rem; --t-base: 1.0625rem; --t-md: 1.25rem; --t-lg: clamp(1.5rem, 1.2rem + 1vw, 2rem);
+  --t-xl: clamp(2rem, 1.4rem + 2.4vw, 3.25rem); --t-2xl: clamp(2.75rem, 1.6rem + 4.6vw, 5.5rem);
+  --leading-tight: 1.08; --leading-body: 1.6;
+  /* grid */
+  --page-max: 1200px; --gutter: clamp(16px, 4vw, 32px); --columns: 12;
+  /* shape */
+  --radius-s: 4px; --radius-m: 12px;
+  /* motion */
+  --ease-out: cubic-bezier(.2,.7,.2,1); --dur-fast: 160ms; --dur-slow: 600ms;
+  --font-text: "Hanken Grotesk", system-ui, sans-serif;
+}
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; font-family: var(--font-text); font-size: var(--t-base); line-height: var(--leading-body);
+  background: var(--brand-bg); color: var(--brand-ink); }
+h1, h2, h3 { font-family: var(--brand-display); line-height: var(--leading-tight); font-weight: var(--brand-display-weight, 700); }
+a { color: inherit; text-underline-offset: 0.2em; text-decoration-thickness: 1px; }
+a:hover { text-decoration-thickness: 2px; }
+:focus-visible { outline: 2px solid var(--brand-accent); outline-offset: 3px; }
+.wrap { max-width: var(--page-max); margin-inline: auto; padding-inline: var(--gutter); }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; } }

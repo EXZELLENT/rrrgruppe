@@ -1,0 +1,37 @@
+---
+import '@fontsource-variable/hanken-grotesk';
+import '@fontsource-variable/archivo/wdth.css';
+import '@fontsource/dm-mono';
+import '../family/family.css';
+import '../family/rrr.css';
+import footer from '../family/footer.json';
+interface Props { title: string; description?: string; lang?: 'de' | 'en' }
+const { title, description = '', lang = 'de' } = Astro.props;
+const f = footer[lang];
+---
+<!doctype html>
+<html lang={lang}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+  </head>
+  <body>
+    <slot />
+    <footer class="wrap family-footer">
+      <p>{f.partOf}</p>
+      <nav aria-label={f.sisters}>
+        {footer.sites.map((s) => <a href={s.url}>{s.name}</a>)}
+      </nav>
+      <nav>
+        <a href="https://exzellentgruppe.de/impressum">{f.impressum}</a>
+        <a href="https://exzellentgruppe.de/datenschutz">{f.privacy}</a>
+      </nav>
+    </footer>
+  </body>
+</html>
+<style>
+  .family-footer { display: flex; flex-wrap: wrap; gap: var(--s-4); padding-block: var(--s-6); border-top: 1px solid var(--brand-rule); color: var(--brand-muted); font-size: var(--t-sm); }
+  .family-footer nav { display: flex; gap: var(--s-3); }
+</style>
