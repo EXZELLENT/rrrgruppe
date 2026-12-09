@@ -1,13 +1,14 @@
 ---
-import { routes, ui, type Lang, type RouteKey } from '../i18n';
-interface Props { lang: Lang; route: RouteKey }
-const { lang, route } = Astro.props;
+import { routes, navKeys, ui, type Lang, type RouteKey } from '../i18n';
+interface Props { lang: Lang; route: RouteKey; alternate?: string }
+const { lang, route, alternate } = Astro.props;
 const t = ui[lang];
 const other: Lang = lang === 'de' ? 'en' : 'de';
+const switchHref = alternate ?? routes[route][other];
 ---
 <header class="hdr">
   <div class="wrap hdr-in">
-    <a class="brand" href={routes.home[lang]} aria-label="RRR Gruppe, Start">
+    <a class="brand" href={routes.home[lang]} aria-label={`RRR Gruppe, ${t.home}`}>
       <svg class="mark" viewBox="0 0 32 32" width="28" height="28" aria-hidden="true">
         <circle cx="16" cy="16" r="11.5" fill="none" stroke="currentColor" stroke-opacity=".35" />
         <circle cx="16" cy="16" r="3.6" fill="currentColor" />
@@ -23,9 +24,16 @@ const other: Lang = lang === 'de' ? 'en' : 'de';
     </p>
 
     <nav class="nav" aria-label={t.nav}>
-      <a href={routes.programmes[lang]} aria-current={route === 'programmes' ? 'page' : undefined}>{t.programmes}</a>
+      <button type="button" class="menu-btn mono" aria-expanded="false" aria-controls="nav-list" data-menu hidden>
+        <span class="bars" aria-hidden="true"><i></i><i></i></span>{t.menu}
+      </button>
+      <ul class="nav-list" id="nav-list" data-nav-list>
+        {navKeys.map((k) => (
+          <li><a href={routes[k][lang]} aria-current={route === k ? 'page' : undefined}>{t[k]}</a></li>
+        ))}
+      </ul>
       <span class="clock mono muted" aria-hidden="true" data-clock>--:--:-- {t.utc}</span>
-      <a class="lang mono" href={routes[route][other]} hreflang={other} lang={other} aria-label={t.switchLabel}>{t.switchShort}</a>
+      <a class="lang mono" href={switchHref} hreflang={other} lang={other} aria-label={t.switchLabel}>{t.switchShort}</a>
     </nav>
   </div>
 </header>
@@ -37,6 +45,17 @@ const other: Lang = lang === 'de' ? 'en' : 'de';
     tick();
     setInterval(tick, 1000);
   }
+
+  // Mobile menu: a disclosure button. Without JavaScript the list simply wraps below the bar.
+  const btn = document.querySelector<HTMLButtonElement>('[data-menu]');
+  const list = document.querySelector<HTMLElement>('[data-nav-list]');
+  if (btn && list) {
+    btn.hidden = false;
+    const set = (open: boolean) => { btn.setAttribute('aria-expanded', String(open)); document.documentElement.classList.toggle('menu-open', open); };
+    btn.addEventListener('click', () => set(btn.getAttribute('aria-expanded') !== 'true'));
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && btn.getAttribute('aria-expanded') === 'true') { set(false); btn.focus(); } });
+    matchMedia('(min-width: 1181px)').addEventListener('change', (m) => { if (m.matches) set(false); });
+  }
 </script>
 
 <style>
@@ -45,30 +64,55 @@ const other: Lang = lang === 'de' ? 'en' : 'de';
     backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
     border-bottom: 1px solid color-mix(in srgb, var(--brand-rule) 70%, transparent); }
   .hdr-in { height: 100%; display: flex; align-items: center; gap: var(--s-5); }
-  .brand { display: inline-flex; align-items: center; gap: var(--s-2); text-decoration: none; }
+  .brand { display: inline-flex; align-items: center; gap: var(--s-2); text-decoration: none; flex: none; }
   .mark { color: var(--brand-ink); }
   .mark-mars { fill: var(--brand-accent); transform-origin: 16px 16px; }
   @media (prefers-reduced-motion: no-preference) { .mark-mars { animation: orbit 24s linear infinite; } }
   @keyframes orbit { to { transform: rotate(360deg); } }
   .word { font-family: var(--brand-display); font-stretch: 125%; font-weight: 700; font-size: 0.95rem; letter-spacing: 0.04em; text-transform: uppercase; }
 
-  .status { display: flex; align-items: center; gap: var(--s-2); margin: 0; }
+  .status { display: flex; align-items: center; gap: var(--s-2); margin: 0; flex: none; }
   .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--brand-accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--brand-accent) 22%, transparent); }
 
   .nav { margin-left: auto; display: flex; align-items: center; gap: var(--s-4); }
-  .nav a { text-decoration: none; font-size: var(--t-sm); padding-block: var(--s-2); }
-  .nav a[aria-current="page"] { box-shadow: inset 0 -1px 0 var(--brand-accent); }
-  .nav a:hover { color: var(--brand-accent); }
-  .lang { border: 1px solid var(--brand-rule); padding: 6px 10px !important; border-radius: var(--radius-s); min-width: 44px; text-align: center; }
-  .lang:hover { border-color: var(--brand-accent); }
-  .clock { font-variant-numeric: tabular-nums; min-width: 13ch; }
+  .nav-list { list-style: none; margin: 0; padding: 0; display: flex; align-items: center; gap: 20px; }
+  .nav-list a { display: inline-block; text-decoration: none; font-size: var(--t-sm); padding-block: var(--s-2); white-space: nowrap; }
+  .nav-list a[aria-current="page"] { box-shadow: inset 0 -1px 0 var(--brand-accent); }
+  .nav-list a:hover { color: var(--brand-accent); }
+  .lang { text-decoration: none; border: 1px solid var(--brand-rule); padding: 6px 10px; border-radius: var(--radius-s); min-width: 44px; min-height: 32px; text-align: center; }
+  .lang:hover { border-color: var(--brand-accent); color: var(--brand-accent); }
+  .clock { font-variant-numeric: tabular-nums; min-width: 13ch; white-space: nowrap; }
 
-  @media (max-width: 900px) { .clock { display: none; } }
+  .menu-btn { all: unset; box-sizing: border-box; cursor: pointer; display: inline-flex; align-items: center; gap: var(--s-2);
+    min-height: 44px; padding: 0 var(--s-2); font-family: var(--font-mono); font-size: var(--t-xs); letter-spacing: .08em; text-transform: uppercase; }
+  .menu-btn, .menu-btn[hidden] { display: none; }
+  .menu-btn:focus-visible { outline: 2px solid var(--brand-accent); outline-offset: 2px; }
+  .bars { display: grid; gap: 5px; width: 18px; }
+  .bars i { height: 1px; background: currentColor; transition: transform var(--dur-fast) var(--ease-out); }
+  :global(.menu-open) .bars i:first-child { transform: translateY(3px) rotate(45deg); }
+  :global(.menu-open) .bars i:last-child { transform: translateY(-3px) rotate(-45deg); }
+
+  @media (max-width: 1280px) { .clock { display: none; } }
+  @media (max-width: 1180px) {
+    .status .muted { display: none; }
+    .nav { position: static; gap: var(--s-2); }
+    :global(html.js) .menu-btn:not([hidden]) { display: inline-flex; }
+    /* Without JS (no .js class) the list wraps under the bar and stays usable */
+    :global(html:not(.js)) .hdr { height: auto; }
+    :global(html:not(.js)) .hdr-in { flex-wrap: wrap; padding-block: var(--s-2); }
+    :global(html:not(.js)) .nav-list { flex-wrap: wrap; gap: var(--s-1) var(--s-3); }
+    :global(html.js) .nav-list { display: none; position: absolute; left: 0; right: 0; top: var(--header-h); flex-direction: column; align-items: stretch; gap: 0;
+      padding: var(--s-2) var(--gutter) var(--s-5); background: var(--brand-bg); border-bottom: 1px solid var(--brand-rule);
+      max-height: calc(100svh - var(--header-h)); overflow-y: auto; }
+    :global(html.js.menu-open) .nav-list { display: flex; }
+    :global(html.js) .nav-list a { display: block; padding-block: var(--s-3); border-bottom: 1px solid var(--brand-rule);
+      font-family: var(--brand-display); font-stretch: 125%; font-weight: 700; font-size: var(--t-md); }
+    :global(html.js) .nav-list a[aria-current="page"] { box-shadow: none; color: var(--brand-accent); }
+  }
   @media (max-width: 560px) {
     .hdr-in { gap: var(--s-3); }
-    .status .muted { display: none; }
     .status { font-size: 0.7rem; }
     .word { font-size: 0.8rem; }
   }
-  @media (max-width: 380px) { .status { display: none; } }
+  @media (max-width: 400px) { .status { display: none; } }
 </style>

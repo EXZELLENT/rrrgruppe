@@ -1,10 +1,6 @@
 /* RRR Gruppe site layer. Sits on top of family.css + rrr.css; uses their tokens, adds no new spacing or grid. */
 
-/* The @fontsource-variable packages register "Archivo Variable" and "Hanken Grotesk Variable".
-   The family tokens name the static families, so we list the variable names first (static names stay as fallback). */
 :root {
-  --brand-display: "Archivo Variable", "Archivo", system-ui, sans-serif;
-  --font-text: "Hanken Grotesk Variable", "Hanken Grotesk", system-ui, sans-serif;
   --brand-faint: #4A5163;       /* decorative only (ticks, rules), never text */
   --header-h: 64px;
 }

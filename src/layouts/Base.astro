@@ -7,11 +7,23 @@ import '../family/rrr.css';
 import '../styles/site.css';
 import footer from '../family/footer.json';
 import SiteHeader from '../components/SiteHeader.astro';
-import { routes, ui, type RouteKey } from '../i18n';
-interface Props { title: string; description?: string; lang?: 'de' | 'en'; route?: RouteKey }
-const { title, description = '', lang = 'de', route = 'home' } = Astro.props;
-const f = footer[lang];
+import { href, routes, ui, type RouteKey } from '../i18n';
+interface Props {
+  title: string; description?: string; lang?: 'de' | 'en'; route?: RouteKey;
+  /** For pages that are not a top-level route (research posts): the two language versions. */
+  alternates?: { de: string; en: string };
+  ogType?: 'website' | 'article';
+}
+const { title, description = '', lang = 'de', route = 'home', alternates, ogType = 'website' } = Astro.props;
 const site = Astro.site ?? new URL('https://rrrgruppe.de');
+const alt = alternates ?? routes[route];
+const other = lang === 'de' ? 'en' : 'de';
+const canonical = new URL(Astro.url.pathname, site).href;
+const ogImage = new URL(href('og-orrery.png'), site).href;
+const ogAlt = lang === 'de'
+  ? 'Das Sonnensystem als Schema auf schwarzem Grund, mit Sonne, Mars und dem Exoplaneten Proxima b markiert.'
+  : 'A schematic solar system on black, with the Sun, Mars and the exoplanet Proxima b marked.';
+const f = footer[lang];
 const favicon = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><rect width="32" height="32" fill="#07080B"/><circle cx="16" cy="16" r="11" fill="none" stroke="#4A5163"/><circle cx="16" cy="16" r="4" fill="#E9ECF2"/><circle cx="24.5" cy="9" r="2.6" fill="#E4572E"/></svg>';
 ---
 <!doctype html>
@@ -22,17 +34,33 @@ const favicon = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><re
     <title>{title}</title>
     <meta name="description" content={description} />
     <meta name="theme-color" content="#07080B" />
+    <link rel="canonical" href={canonical} />
+    <meta property="og:type" content={ogType} />
+    <meta property="og:site_name" content="RRR Gruppe" />
+    <meta property="og:url" content={canonical} />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
     <meta property="og:locale" content={lang === 'de' ? 'de_DE' : 'en_GB'} />
-    <link rel="alternate" hreflang="de" href={new URL(routes[route].de, site).href} />
-    <link rel="alternate" hreflang="en" href={new URL(routes[route].en, site).href} />
+    <meta property="og:locale:alternate" content={lang === 'de' ? 'en_GB' : 'de_DE'} />
+    <meta property="og:image" content={ogImage} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content={ogAlt} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={ogImage} />
+    <meta name="twitter:image:alt" content={ogAlt} />
+    <link rel="sitemap" href={href('sitemap-index.xml')} />
+    <link rel="alternate" hreflang="de" href={new URL(alt.de, site).href} />
+    <link rel="alternate" hreflang="en" href={new URL(alt.en, site).href} />
+    <link rel="alternate" hreflang="x-default" href={new URL(alt.de, site).href} />
     <link rel="icon" href={`data:image/svg+xml,${encodeURIComponent(favicon)}`} />
     <script is:inline>document.documentElement.classList.add('js');</script>
   </head>
   <body>
     <a class="skip" href="#main">{ui[lang].skip}</a>
-    <SiteHeader lang={lang} route={route} />
+    <SiteHeader lang={lang} route={route} alternate={alt[other]} />
     <slot />
     <footer class="wrap family-footer">
       <p>{f.partOf}</p>
