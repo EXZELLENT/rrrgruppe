@@ -1,0 +1,17 @@
+{
+  "jpl":      { "label": "JPL Solar System Dynamics: Approximate Positions of the Planets", "url": "https://ssd.jpl.nasa.gov/planets/approx_pos.html" },
+  "archive":  { "label": "NASA Exoplanet Archive (Caltech/IPAC)", "url": "https://exoplanetarchive.ipac.caltech.edu/" },
+  "nobel":    { "label": "Nobel Prize in Physics 2019 (Mayor, Queloz: 51 Pegasi b, 1995)", "url": "https://www.nobelprize.org/prizes/physics/2019/summary/" },
+  "proxima":  { "label": "Anglada-Escudé et al. 2016, Nature 536, 437", "url": "https://doi.org/10.1038/nature19106" },
+  "hz":       { "label": "Kopparapu et al. 2013, ApJ 765, 131", "url": "https://doi.org/10.1088/0004-637X/765/2/131" },
+  "life":     { "label": "NASA Science: The Search for Life", "url": "https://science.nasa.gov/exoplanets/search-for-life/" },
+  "marsfact": { "label": "NASA NSSDCA: Mars Fact Sheet", "url": "https://nssdc.gsfc.nasa.gov/planetary/factsheet/marsfact.html" },
+  "rad":      { "label": "Hassler et al. 2014, Science 343, 1244797", "url": "https://doi.org/10.1126/science.1244797" },
+  "moxie":    { "label": "NASA: MOXIE completes its Mars mission (2023)", "url": "https://www.nasa.gov/missions/mars-2020-perseverance/perseverance-rover/nasas-oxygen-generating-experiment-moxie-completes-mars-mission/" },
+  "veggie":   { "label": "NASA: Growing Plants in Space", "url": "https://www.nasa.gov/exploration-research-and-technology/growing-plants-in-space/" },
+  "tsi":      { "label": "Kopp & Lean 2011, Geophys. Res. Lett. 38, L01706", "url": "https://doi.org/10.1029/2010GL045777" },
+  "sspd":     { "label": "Caltech: Space Solar Power Demonstrator wirelessly transmits power in space (2023)", "url": "https://www.caltech.edu/about/news/in-a-first-caltechs-space-solar-power-demonstrator-wirelessly-transmits-power-in-space" },
+  "solaris":  { "label": "ESA: SOLARIS", "url": "https://www.esa.int/articles/about-us/directorates/technology-engineering-and-quality/solaris" },
+  "oppy":     { "label": "NASA Science: Mars Exploration Rover Opportunity", "url": "https://science.nasa.gov/mission/mer-opportunity/" },
+  "krusty":   { "label": "NASA: Demonstration proves nuclear fission system can provide space exploration power (2018)", "url": "https://www.nasa.gov/news-release/demonstration-proves-nuclear-fission-system-can-provide-space-exploration-power/" }
+}

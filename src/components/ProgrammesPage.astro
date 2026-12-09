@@ -1,0 +1,73 @@
+---
+import Base from '../layouts/Base.astro';
+import Transit from './Transit.astro';
+import Transfer from './Transfer.astro';
+import Irradiance from './Irradiance.astro';
+import programmes from '../data/programmes.json';
+import sources from '../data/sources.json';
+import { ui, paths, type Lang } from '../lib/ui';
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const t = ui[lang].programmes;
+type SrcId = keyof typeof sources;
+const list = programmes.map((p) => {
+  const ids = [...new Set(p[lang].topics.flatMap((x) => x.src))] as SrcId[];
+  return { ...p, c: p[lang], ids };
+});
+---
+<Base title={t.title} description={t.description} lang={lang} page="programmes">
+  <main id="main" class="pp">
+    <header class="pp__head wrap">
+      <h1>{t.h1}</h1>
+      <p class="lead">{t.lead}</p>
+      <nav class="pp__index" aria-label={t.index}>
+        <ol>
+          {list.map((p) => <li><a href={`#${p.id}`}><span class="mono">{p.code}</span>{p.name}<span class="mono pp__index-place">{p.c.placeName}</span></a></li>)}
+        </ol>
+      </nav>
+    </header>
+
+    {list.map((p, n) => (
+      <section class="prog wrap" id={p.id} aria-labelledby={`${p.id}-h`}>
+        <div class="prog__side">
+          <p class="mono prog__code">{p.code}</p>
+          <h2 id={`${p.id}-h`}>{p.name}</h2>
+          <p class="prog__q">{p.c.question}</p>
+          <dl class="meta mono">
+            <div><dt>{t.place}</dt><dd>{p.c.placeName}</dd></div>
+            <div><dt>{t.status}</dt><dd>{t.statusVal}</dd></div>
+            <div><dt>{t.domain}</dt><dd>{p.domain} ({t.domainVal})</dd></div>
+          </dl>
+        </div>
+        <div class="prog__main">
+          <p class="prog__aim">{p.c.aim}</p>
+          <figure class="fig">
+            {p.id === 'extraterrestrial' && <Transit t={t.tr} />}
+            {p.id === 'mars' && <Transfer t={t.ho} />}
+            {p.id === 'energy' && <Irradiance t={t.ir} lang={lang} />}
+            <figcaption><span class="mono">{t.fig} {n + 1}</span>{p.c.diagram}</figcaption>
+          </figure>
+          <div class="topics">
+            {p.c.topics.map((x) => (
+              <article class="topic">
+                <h3>{x.name}</h3>
+                <div class="topic__aim"><h4 class="mono">{t.aim}</h4><p>{x.aim}</p></div>
+                <div class="topic__fact"><h4 class="mono">{t.fact}</h4>
+                  <p>{x.fact}{' '}{x.src.map((s) => <sup><a href={`#${p.id}-s${p.ids.indexOf(s as SrcId) + 1}`} aria-label={`${t.sources} ${p.ids.indexOf(s as SrcId) + 1}`}>[{p.ids.indexOf(s as SrcId) + 1}]</a></sup>)}</p>
+                </div>
+              </article>
+            ))}
+          </div>
+          <div class="prog__src">
+            <h3 class="mono">{t.sources}</h3>
+            <ol class="src">
+              {p.ids.map((id, i) => <li id={`${p.id}-s${i + 1}`}><a href={sources[id].url} rel="noopener">{sources[id].label}</a></li>)}
+            </ol>
+          </div>
+        </div>
+      </section>
+    ))}
+
+    <p class="wrap pp__back"><a class="arrow arrow--back" href={paths[lang].home}>{t.back}</a></p>
+  </main>
+</Base>

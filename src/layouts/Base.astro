@@ -1,13 +1,16 @@
 ---
-import '@fontsource-variable/hanken-grotesk';
-import '@fontsource-variable/archivo/wdth.css';
-import '@fontsource/dm-mono';
+import '../styles/fonts.css';
 import '../family/family.css';
 import '../family/rrr.css';
+import '../styles/site.css';
 import footer from '../family/footer.json';
-interface Props { title: string; description?: string; lang?: 'de' | 'en' }
-const { title, description = '', lang = 'de' } = Astro.props;
+import { ui, paths, type Lang } from '../lib/ui';
+interface Props { title: string; description?: string; lang?: Lang; page?: 'home' | 'programmes' }
+const { title, description = '', lang = 'de', page = 'home' } = Astro.props;
 const f = footer[lang];
+const t = ui[lang];
+const other: Lang = lang === 'de' ? 'en' : 'de';
+const abs = (p: string) => new URL(p, Astro.site).href;
 ---
 <!doctype html>
 <html lang={lang}>
@@ -16,8 +19,33 @@ const f = footer[lang];
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{title}</title>
     <meta name="description" content={description} />
+    <meta name="theme-color" content="#07080B" />
+    <link rel="canonical" href={abs(paths[lang][page])} />
+    <link rel="alternate" hreflang="de" href={abs(paths.de[page])} />
+    <link rel="alternate" hreflang="en" href={abs(paths.en[page])} />
+    <link rel="icon" type="image/svg+xml" href={`${import.meta.env.BASE_URL.replace(/\/$/, '')}/favicon.svg`} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:type" content="website" />
   </head>
   <body>
+    <a class="skip" href="#main">{t.skip}</a>
+    <header class="site-head">
+      <div class="wrap site-head__in">
+        <a class="mark" href={paths[lang].home} aria-label="RRR Gruppe">
+          <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><circle cx="12" cy="12" r="10.5" fill="none" stroke="currentColor" stroke-width="1" opacity=".45"/><circle cx="12" cy="12" r="5.5" fill="none" stroke="currentColor" stroke-width="1" opacity=".45"/><circle cx="12" cy="12" r="1.6" fill="currentColor"/><circle cx="19.4" cy="4.6" r="2.1" fill="var(--brand-accent)"/></svg>
+          <span>RRR Gruppe</span>
+        </a>
+        <nav class="site-nav" aria-label={t.nav.label}>
+          <a href={paths[lang].home} aria-current={page === 'home' ? 'page' : undefined}>{t.nav.home}</a>
+          <a href={paths[lang].programmes} aria-current={page === 'programmes' ? 'page' : undefined}>{t.nav.programmes}</a>
+        </nav>
+        <nav class="lang" aria-label={t.nav.lang}>
+          <a href={paths.de[page]} lang="de" hreflang="de" aria-current={lang === 'de' ? 'true' : undefined}><abbr title="Deutsch">DE</abbr></a>
+          <a href={paths.en[page]} lang="en" hreflang="en" aria-current={lang === 'en' ? 'true' : undefined}><abbr title="English">EN</abbr></a>
+        </nav>
+      </div>
+    </header>
     <slot />
     <footer class="wrap family-footer">
       <p>{f.partOf}</p>

@@ -1,0 +1,26 @@
+---
+import { planets, K } from '../lib/ephemeris';
+import { fmt, type Lang } from '../lib/ui';
+interface Props { t: { x: string; y: string }; lang: Lang; compact?: boolean }
+const { t, lang, compact = false } = Astro.props;
+const W = 430, H = 300, L = 46, R = 14, T = 16, B = 40;
+const lx = (au: number) => L + ((Math.log10(au) - Math.log10(0.25)) / (Math.log10(45) - Math.log10(0.25))) * (W - L - R);
+const ly = (w: number) => T + (1 - (Math.log10(w) - Math.log10(0.8)) / (Math.log10(20000) - Math.log10(0.8))) * (H - T - B);
+const irr = (au: number) => K.solarConstant / (au * au);
+const pts = planets.map((p) => ({ ...p, x: lx(p.a), y: ly(irr(p.a)), w: irr(p.a) }));
+const show = compact ? ['earth', 'mars'] : planets.map((p) => p.id);
+const val = (w: number) => fmt(lang, w, w < 100 ? 1 : 0);
+---
+<svg class="fig-svg" viewBox={`0 0 ${W} ${H}`} role="img" aria-label={`${t.y} / ${t.x}`}>
+  {[1, 10, 100, 1000, 10000].map((w) => <g><line x1={L} x2={W - R} y1={ly(w)} y2={ly(w)} stroke="currentColor" stroke-opacity=".12" />{!compact && <text class="fig-text" x={L - 8} y={ly(w) + 4} text-anchor="end">{fmt(lang, w)}</text>}</g>)}
+  {[1, 10].map((a) => <g><line y1={T} y2={H - B} x1={lx(a)} x2={lx(a)} stroke="currentColor" stroke-opacity=".12" />{!compact && <text class="fig-text" x={lx(a)} y={H - B + 16} text-anchor="middle">{a}</text>}</g>)}
+  <line x1={L} y1={H - B} x2={W - R} y2={H - B} stroke="currentColor" stroke-opacity=".3" />
+  <line x1={L} y1={T} x2={L} y2={H - B} stroke="currentColor" stroke-opacity=".3" />
+  <line x1={lx(0.3)} y1={ly(irr(0.3))} x2={lx(40)} y2={ly(irr(40))} stroke="currentColor" stroke-width="1.5" />
+  {pts.map((p) => <circle cx={p.x} cy={p.y} r={p.id === 'mars' ? 5 : 3.5} fill={p.id === 'mars' ? 'var(--brand-accent)' : 'currentColor'} />)}
+  <g class="fig-text">
+    {pts.filter((p) => show.includes(p.id)).map((p) => <text x={p.a > 15 ? p.x - 9 : p.x + 9} y={p.a > 15 ? p.y + 17 : p.y - 7} text-anchor={p.a > 15 ? 'end' : 'start'} class={p.id === 'mars' ? 'fig-accent' : ''}>{p[lang]} {val(p.w)}</text>)}
+    {!compact && <text x={W - R} y={H - 6} text-anchor="end">{t.x}</text>}
+    {!compact && <text x={L + 8} y={T + 10}>{t.y}</text>}
+  </g>
+</svg>

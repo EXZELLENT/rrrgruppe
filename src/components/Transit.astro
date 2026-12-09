@@ -1,0 +1,24 @@
+---
+interface Props { t: { star: string; planet: string; bright: string; time: string; dip: string }; compact?: boolean }
+const { t, compact = false } = Astro.props;
+// Schematic light curve: flat, ingress, flat bottom, egress, flat.
+const curve = 'M20 150H128C138 150 140 176 150 176H210C220 176 222 150 232 150H340';
+---
+<svg class="fig-svg" viewBox="0 0 360 210" role="img" aria-label={`${t.dip}: ${t.bright} / ${t.time}`}>
+  <circle cx="180" cy="62" r="42" fill="currentColor" fill-opacity=".07" stroke="currentColor" stroke-opacity=".55" />
+  <line x1="40" y1="74" x2="320" y2="74" stroke="currentColor" stroke-opacity=".3" stroke-dasharray="2 5" />
+  <circle cx="74" cy="74" r="5" fill="none" stroke="currentColor" stroke-opacity=".5" />
+  <circle cx="180" cy="74" r="5" fill="var(--brand-accent)" />
+  <circle cx="286" cy="74" r="5" fill="none" stroke="currentColor" stroke-opacity=".5" />
+  <line x1="180" y1="84" x2="180" y2="170" stroke="var(--brand-accent)" stroke-opacity=".6" stroke-dasharray="1 4" />
+  <line x1="20" y1="196" x2="340" y2="196" stroke="currentColor" stroke-opacity=".3" />
+  <line x1="20" y1="126" x2="20" y2="196" stroke="currentColor" stroke-opacity=".3" />
+  <path d={curve} fill="none" stroke="currentColor" stroke-width="1.5" />
+  {!compact && <g class="fig-text">
+    <text x="180" y="14" text-anchor="middle">{t.star}</text>
+    <text x="74" y="94" text-anchor="middle">{t.planet}</text>
+    <text x="26" y="136">{t.bright}</text>
+    <text x="340" y="190" text-anchor="end">{t.time}</text>
+    <text x="244" y="176" class="fig-accent">{t.dip}</text>
+  </g>}
+</svg>

@@ -1,0 +1,35 @@
+---
+import { planets } from '../lib/ephemeris';
+interface Props { t: { sun: string; earthDep: string; marsArr: string; marsDep: string; days: string; lead: string }; compact?: boolean }
+const { t, compact = false } = Astro.props;
+// Idealised Hohmann transfer between circular orbits at the mean distances (au).
+const aE = planets.find((p) => p.id === 'earth')!.a, aM = planets.find((p) => p.id === 'mars')!.a;
+const S = 100, cx = 200, cy = 175;
+const rE = aE * S, rM = aM * S;
+const at = (aE + aM) / 2;
+const transferDays = 0.5 * Math.sqrt(at ** 3) * 365.25;
+const marsYear = Math.sqrt(aM ** 3) * 365.25;
+const leadDeg = 180 - (transferDays / marsYear) * 360;
+const ang = ((180 + leadDeg) * Math.PI) / 180; // Mars at departure, counter-clockwise from +x
+const mdx = cx + rM * Math.cos(ang), mdy = cy - rM * Math.sin(ang);
+const b = Math.sqrt(rE * rM);
+---
+<svg class="fig-svg" viewBox="0 0 400 350" role="img" aria-label={`Hohmann: ${Math.round(transferDays)} ${t.days}`}>
+  <circle cx={cx} cy={cy} r={rE} fill="none" stroke="currentColor" stroke-opacity=".3" />
+  <circle cx={cx} cy={cy} r={rM} fill="none" stroke="currentColor" stroke-opacity=".3" />
+  <path d={`M${cx - rE} ${cy}A${at * S} ${b} 0 0 0 ${cx + rM} ${cy}`} fill="none" stroke="var(--brand-accent)" stroke-width="1.5" />
+  <path d={`M${cx - rE} ${cy}A${at * S} ${b} 0 0 1 ${cx + rM} ${cy}`} fill="none" stroke="currentColor" stroke-opacity=".25" stroke-dasharray="2 5" />
+  <line x1={cx} y1={cy} x2={cx - rE} y2={cy} stroke="currentColor" stroke-opacity=".25" />
+  <line x1={cx} y1={cy} x2={mdx} y2={mdy} stroke="currentColor" stroke-opacity=".25" />
+  <circle cx={cx} cy={cy} r="7" fill="currentColor" />
+  <circle cx={cx - rE} cy={cy} r="4.5" fill="currentColor" />
+  <circle cx={cx + rM} cy={cy} r="4.5" fill="var(--brand-accent)" />
+  <circle cx={mdx} cy={mdy} r="4.5" fill="none" stroke="var(--brand-accent)" />
+  {!compact && <g class="fig-text">
+    <text x={cx - rE + 10} y={cy - 12}>{t.earthDep}</text>
+    <text x={cx + rM - 10} y={cy + 22} text-anchor="end">{t.marsArr}</text>
+    <text x={cx - 74} y={cy + 132}>{t.marsDep}</text>
+    <text x={cx - 44} y={cy + 20} text-anchor="middle">{Math.round(leadDeg)}°</text>
+    <text x={cx + 24} y={cy + 72} text-anchor="middle" class="fig-accent">≈ {Math.round(transferDays)} {t.days}</text>
+  </g>}
+</svg>

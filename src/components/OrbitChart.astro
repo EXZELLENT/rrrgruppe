@@ -1,0 +1,42 @@
+---
+// Still image of the solar system, drawn at build time from the same elements the 3D view uses.
+// It is the poster before WebGL starts and the fallback when motion is reduced or WebGL is missing.
+import { planets, position, orbit, toChart, squash, K, mulberry } from '../lib/ephemeris';
+interface Props { date: Date; lang: 'de' | 'en' }
+const { date, lang } = Astro.props;
+const R = 36; // half of the view box, in chart units
+const rnd = mulberry(7);
+const stars = Array.from({ length: 150 }, () => ({ x: (rnd() * 2 - 1) * R, y: (rnd() * 2 - 1) * R, r: 0.03 + rnd() ** 4 * 0.11, o: 0.25 + rnd() * 0.6 }));
+const path = (p: (typeof planets)[number]) => orbit(p, 120).map(toChart).map(([x, y], i) => `${i ? 'L' : 'M'}${x.toFixed(2)} ${(-y).toFixed(2)}`).join('') + 'Z';
+const bodies = planets.map((p) => { const [x, y] = toChart(position(p, date)); return { ...p, x, y: -y }; });
+const hzIn = squash(K.hzInnerAu), hzOut = squash(K.hzOuterAu);
+const exo = { x: -25, y: -10 };
+const pct = (v: number) => `${(((v + R) / (2 * R)) * 100).toFixed(2)}%`;
+const mars = bodies.find((b) => b.id === 'mars')!, earth = bodies.find((b) => b.id === 'earth')!;
+const labels = [
+  { id: 'sun', x: 0, y: 0, text: lang === 'de' ? 'Sonne' : 'Sun', code: 'P-03' },
+  { id: 'mars', x: mars.x, y: mars.y, text: 'Mars', code: 'P-02' },
+  { id: 'exo', x: exo.x, y: exo.y, text: 'Exoplanet', code: 'P-01' },
+  { id: 'earth', x: earth.x, y: earth.y, text: earth[lang], code: '' },
+];
+---
+<div class="chart">
+  <svg viewBox={`${-R} ${-R} ${2 * R} ${2 * R}`} aria-hidden="true" focusable="false">
+    <g fill="#E9ECF2">{stars.map((s) => <circle cx={s.x.toFixed(2)} cy={s.y.toFixed(2)} r={s.r.toFixed(3)} opacity={s.o.toFixed(2)} />)}</g>
+    <path d={`M${-hzOut} 0a${hzOut} ${hzOut} 0 1 0 ${2 * hzOut} 0a${hzOut} ${hzOut} 0 1 0 ${-2 * hzOut} 0ZM${-hzIn} 0a${hzIn} ${hzIn} 0 1 1 ${2 * hzIn} 0a${hzIn} ${hzIn} 0 1 1 ${-2 * hzIn} 0Z`} fill="#E9ECF2" opacity=".05" />
+    <g fill="none" stroke="#E9ECF2" stroke-opacity=".2">{planets.filter((p) => p.id !== 'mars').map((p) => <path d={path(p)} vector-effect="non-scaling-stroke" />)}</g>
+    <path d={path(planets.find((p) => p.id === 'mars')!)} fill="none" stroke="#E4572E" stroke-opacity=".7" vector-effect="non-scaling-stroke" />
+    <line x1="0" y1="0" x2={exo.x} y2={exo.y} stroke="#E9ECF2" stroke-opacity=".3" stroke-dasharray="3 5" vector-effect="non-scaling-stroke" />
+    <circle r="2.6" fill="#E9ECF2" opacity=".06" /><circle r="1.7" fill="#E9ECF2" opacity=".12" /><circle r="1.05" fill="#F6F2E8" />
+    {bodies.map((b) => <circle cx={b.x.toFixed(2)} cy={b.y.toFixed(2)} r={(0.18 + b.size * 0.42).toFixed(2)} fill={b.id === 'mars' ? '#E4572E' : '#C9CED8'} />)}
+    <g transform={`translate(${exo.x} ${exo.y})`}>
+      <circle r="1.5" fill="none" stroke="#E9ECF2" stroke-opacity=".35" vector-effect="non-scaling-stroke" />
+      <circle r=".9" fill="#E9ECF2" opacity=".1" /><circle r=".42" fill="#E9ECF2" /><circle cx="1.06" cy="-1.06" r=".2" fill="#C9CED8" />
+    </g>
+  </svg>
+  {labels.map((l) => (
+    <span class:list={['tag', 'tag--still', l.code ? 'tag--place' : 'tag--minor']} data-still-tag={l.id} style={`left:${pct(l.x)};top:${pct(l.y)}`}>
+      <i aria-hidden="true"></i><span>{l.code && <b>{l.code}</b>}{l.text}</span>
+    </span>
+  ))}
+</div>

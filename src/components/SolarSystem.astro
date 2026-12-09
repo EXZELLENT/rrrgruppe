@@ -1,0 +1,171 @@
+---
+import OrbitChart from './OrbitChart.astro';
+import programmes from '../data/programmes.json';
+import sources from '../data/sources.json';
+import { readouts } from '../lib/ephemeris';
+import { ui, paths, fmt, type Lang } from '../lib/ui';
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const t = ui[lang].home;
+const now = new Date();
+const r = readouts(now);
+const iso = now.toISOString();
+const dateText = now.toLocaleDateString(lang === 'de' ? 'de-DE' : 'en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
+const light = (s: number) => `${Math.floor(s / 60)} min ${String(Math.round(s % 60)).padStart(2, '0')} s`;
+const tagText: Record<string, string> = { sun: lang === 'de' ? 'Sonne' : 'Sun', mars: 'Mars', exo: 'Exoplanet' };
+---
+<section class="hero" data-solar data-state="still" data-lang={lang} aria-labelledby="hero-h">
+  <div class="stage" role="group" aria-label={t.sceneLabel}>
+    <div class="poster" role="img" aria-label={t.posterAlt.replace('{date}', dateText)}>
+      <OrbitChart date={now} lang={lang} />
+    </div>
+    <canvas class="stage__canvas" tabindex="-1" aria-label={t.canvasLabel} hidden></canvas>
+    <div class="tags" aria-hidden="true">
+      {programmes.map((p) => (
+        <button type="button" class="tag tag--place" tabindex="-1" data-tag={p.place} data-select={p.place}>
+          <i></i><span><b>{p.code}</b>{tagText[p.place]}</span>
+        </button>
+      ))}
+      <span class="tag tag--minor" data-tag="earth"><i></i><span>{lang === 'de' ? 'Erde' : 'Earth'}</span></span>
+    </div>
+    <div class="scrim" aria-hidden="true"></div>
+    <p class="hud hud--epoch mono">
+      <span>{t.hud.epoch}</span>
+      <time data-r="epoch" datetime={iso}>{iso.slice(0, 16).replace('T', ' ')}</time>
+      <span class="hud__still" data-still-only>{t.still}</span>
+    </p>
+    <div class="ctl">
+      <button type="button" class="ctl__b" data-act="out" aria-label={t.zoomOut} data-live-only hidden><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10" /></svg></button>
+      <button type="button" class="ctl__b" data-act="in" aria-label={t.zoomIn} data-live-only hidden><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M8 3v10" /></svg></button>
+      <button type="button" class="ctl__b" data-act="reset" aria-label={t.reset} data-live-only hidden><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="5" /><circle cx="8" cy="8" r=".6" /></svg></button>
+      <button type="button" class="ctl__b ctl__b--text" data-act="lapse" aria-pressed="false" data-live-only data-motion-only hidden><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 3l5 5-5 5M9 3l5 5-5 5" /></svg><span>{t.lapse}</span></button>
+      <button type="button" class="ctl__b ctl__b--text" data-act="load" hidden><span>{t.load3d}</span></button>
+    </div>
+    <p class="hud hud--note mono"><span data-live-only hidden>{t.drag} · </span>{t.hud.scale}</p>
+  </div>
+
+  <div class="hero__grid wrap">
+    <div class="hero__copy">
+      <h1 id="hero-h">{programmes.map((p) => <span>{p[lang].verb} </span>)}</h1>
+      <p class="lead">{t.lead}</p>
+    </div>
+
+    <div class="plan">
+      <h2 class="mono plan__h">{t.planTitle}</h2>
+      <ol class="plan__list">
+        {programmes.map((p) => (
+          <li class="plan__item" data-item={p.place}>
+            <button type="button" class="plan__b" aria-expanded="false" aria-controls={`plan-${p.id}`} data-select={p.place}>
+              <span class="plan__code">{p.code}</span>
+              <span class="plan__name">{p.name}</span>
+              <span class="plan__place">{p[lang].placeName}</span>
+              <svg class="plan__chev" viewBox="0 0 12 12" aria-hidden="true"><path d="M2 4.5l4 4 4-4" /></svg>
+            </button>
+            <div class="plan__panel" id={`plan-${p.id}`} hidden>
+              <p class="plan__q">{p[lang].question}</p>
+              <p class="plan__s">{p[lang].short}</p>
+              <dl class="read">
+                {p.place === 'mars' && <>
+                  <div><dt>{t.hud.em}</dt><dd><span data-r="em">{fmt(lang, r.earthMarsAu, 3)}</span> <abbr title={lang === 'de' ? 'Astronomische Einheiten' : 'astronomical units'}>{lang === 'de' ? 'AE' : 'au'}</abbr> · <span data-r="emkm">{fmt(lang, r.earthMarsMkm, 1)}</span> {lang === 'de' ? 'Mio. km' : 'million km'}</dd></div>
+                  <div><dt>{t.hud.light}</dt><dd data-r="light">{light(r.lightSeconds)}</dd></div>
+                </>}
+                {p.place === 'sun' && <>
+                  <div><dt>{t.hud.irrE}</dt><dd><span data-r="irrE">{fmt(lang, r.irrEarth)}</span> W/m²</dd></div>
+                  <div><dt>{t.hud.irrM}</dt><dd><span data-r="irrM">{fmt(lang, r.irrMars)}</span> W/m²</dd></div>
+                </>}
+                {p.place === 'exo' && <>
+                  <div><dt>{t.hud.exo}</dt><dd>{t.hud.exoVal}</dd></div>
+                </>}
+              </dl>
+              <p class="plan__src mono">
+                {p.place === 'exo'
+                  ? <><a href={sources.archive.url} rel="noopener">NASA Exoplanet Archive</a>, 2025 · {t.hud.exoNote}</>
+                  : <>{t.hud.computed} · <a href={sources.jpl.url} rel="noopener">{t.hud.model}</a></>}
+              </p>
+              <a class="arrow" href={`${paths[lang].programmes}#${p.id}`}>{t.more}<span class="sr"> {p.name}</span></a>
+            </div>
+          </li>
+        ))}
+      </ol>
+      <p class="plan__hint mono" data-live-only hidden>{t.planHint}</p>
+      <p class="plan__hint mono" data-still-note hidden>{t.stillNote}</p>
+    </div>
+  </div>
+</section>
+
+<script>
+  import { readouts } from '../lib/ephemeris';
+  import type { Place, Sim } from '../scripts/solar-scene';
+
+  const root = document.querySelector<HTMLElement>('[data-solar]');
+  if (root) {
+    const lang = root.dataset.lang === 'en' ? 'en' : 'de';
+    const loc = lang === 'de' ? 'de-DE' : 'en-GB';
+    const stage = root.querySelector<HTMLElement>('.stage')!;
+    const canvas = root.querySelector<HTMLCanvasElement>('canvas')!;
+    const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const sim: Sim = { t: Date.now(), rate: 0 };
+    let scene: { focus(p: Place | null): void; zoom(f: number): void; reset(): void } | null = null;
+    let selected: Place | null = null;
+
+    const num = (n: number, d = 0) => n.toLocaleString(loc, { minimumFractionDigits: d, maximumFractionDigits: d });
+    const out = (key: string, text: string) => root.querySelectorAll(`[data-r="${key}"]`).forEach((el) => { if (el.textContent !== text) el.textContent = text; });
+    function tick() {
+      if (!scene || !sim.rate) sim.t = Date.now();
+      const d = new Date(sim.t), r = readouts(d), iso = d.toISOString();
+      out('epoch', iso.slice(0, reduced || sim.rate ? 16 : 19).replace('T', ' '));
+      out('em', num(r.earthMarsAu, 3)); out('emkm', num(r.earthMarsMkm, 1));
+      out('light', `${Math.floor(r.lightSeconds / 60)} min ${String(Math.floor(r.lightSeconds % 60)).padStart(2, '0')} s`);
+      out('irrE', num(r.irrEarth)); out('irrM', num(r.irrMars));
+    }
+    let timer = 0;
+    const clock = () => { clearInterval(timer); timer = window.setInterval(tick, sim.rate ? 200 : reduced ? 30000 : 1000); tick(); };
+    clock();
+
+    function select(place: Place | null) {
+      selected = place === selected ? null : place;
+      root!.dataset.sel = selected ?? '';
+      root!.querySelectorAll<HTMLElement>('.plan__item').forEach((li) => {
+        const on = li.dataset.item === selected;
+        li.querySelector('button')!.setAttribute('aria-expanded', String(on));
+        li.querySelector<HTMLElement>('.plan__panel')!.hidden = !on;
+      });
+      scene?.focus(selected);
+    }
+    root.querySelectorAll<HTMLElement>('[data-select]').forEach((b) => b.addEventListener('click', () => select(b.dataset.select as Place)));
+
+    const show = (sel: string, on: boolean) => root.querySelectorAll<HTMLElement>(sel).forEach((el) => (el.hidden = !on));
+    const lapse = root.querySelector<HTMLElement>('[data-act="lapse"]')!;
+    root.querySelector('.ctl')!.addEventListener('click', (e) => {
+      const act = (e.target as HTMLElement).closest<HTMLElement>('[data-act]')?.dataset.act;
+      if (act === 'in') scene?.zoom(0.78);
+      else if (act === 'out') scene?.zoom(1.28);
+      else if (act === 'reset') { if (selected) select(selected); scene?.reset(); sim.rate = 0; lapse.setAttribute('aria-pressed', 'false'); clock(); }
+      else if (act === 'lapse') { sim.rate = sim.rate ? 0 : 8; lapse.setAttribute('aria-pressed', String(!!sim.rate)); clock(); }
+      else if (act === 'load') start();
+    });
+
+    async function start() {
+      show('[data-act="load"]', false);
+      const { mount } = await import('../scripts/solar-scene');
+      canvas.hidden = false;
+      const tags: Record<string, HTMLElement> = {};
+      root!.querySelectorAll<HTMLElement>('[data-tag]').forEach((el) => (tags[el.dataset.tag!] = el));
+      scene = mount({ canvas, stage, tags, sim, reduced, onReady: () => {
+        root!.dataset.state = 'live';
+        canvas.tabIndex = 0;
+        show('[data-live-only]', true); show('[data-still-only]', false); show('[data-still-note]', false);
+        if (reduced) show('[data-motion-only]', false);
+        if (selected) scene!.focus(selected);
+      } });
+      if (!scene) { canvas.hidden = true; show('[data-still-note]', true); }
+    }
+
+    const probe = document.createElement('canvas');
+    const webgl = !!(probe.getContext('webgl2') || probe.getContext('webgl'));
+    if (!webgl) show('[data-still-note]', true);
+    else if (reduced) { show('[data-still-note]', true); show('[data-act="load"]', true); }
+    else if ('requestIdleCallback' in window) requestIdleCallback(() => start(), { timeout: 1200 });
+    else setTimeout(start, 200);
+  }
+</script>

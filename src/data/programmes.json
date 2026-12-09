@@ -1,0 +1,85 @@
+[
+  {
+    "id": "extraterrestrial", "code": "P-01", "place": "exo", "name": "Extraterrestrial", "domain": "extraterrestrial.rrrgruppe.de",
+    "de": {
+      "placeName": "Ferner Exoplanet", "verb": "Leben finden.",
+      "question": "Sind wir allein?",
+      "aim": "Wir wollen verstehen, wo Leben möglich ist, und lernen, seine Spuren in öffentlichen Daten zu erkennen: bei Exoplaneten, in Signalen, in habitablen Zonen.",
+      "short": "Die Suche nach Leben: Exoplaneten, Signale, habitable Zonen.",
+      "topics": [
+        { "name": "Exoplaneten", "aim": "Unser Programm soll öffentliche Kataloge auswerten und verständlich machen, welche Welten für die Suche nach Leben in Frage kommen.", "fact": "1995 wurde der erste Planet um einen sonnenähnlichen Stern entdeckt. Heute führt das NASA Exoplanet Archive mehr als 6.000 bestätigte Exoplaneten (Stand 2025); die meisten wurden mit der Transitmethode gefunden.", "src": ["nobel", "archive"] },
+        { "name": "Signale", "aim": "Wir wollen lernen, wie man natürliche von künstlichen Signalen unterscheidet, und offen dokumentieren, was wir dabei finden – auch wenn es nichts ist.", "fact": "Bis heute gibt es keinen bestätigten Nachweis von Leben außerhalb der Erde. Das ist der ehrliche Ausgangspunkt jeder Suche.", "src": ["life"] },
+        { "name": "Habitable Zonen", "aim": "Wir wollen zeigen, wo flüssiges Wasser möglich wäre, und was eine habitable Zone aussagt und was nicht.", "fact": "Für die Sonne reicht die konservative habitable Zone von etwa 0,99 bis 1,70 AE. Proxima Centauri b, rund 4,2 Lichtjahre entfernt, umkreist seinen Stern in dessen habitabler Zone.", "src": ["hz", "proxima"] }
+      ],
+      "diagram": "Transitmethode, schematisch: Zieht ein Planet vor seinem Stern vorbei, sinkt dessen Helligkeit um einen winzigen Bruchteil. Aus Tiefe und Rhythmus der Senke lassen sich Größe und Umlaufzeit ableiten."
+    },
+    "en": {
+      "placeName": "A distant exoplanet", "verb": "Find life.",
+      "question": "Are we alone?",
+      "aim": "We aim to understand where life is possible and to learn how to recognise its traces in public data: around exoplanets, in signals, in habitable zones.",
+      "short": "The search for life: exoplanets, signals, habitable zones.",
+      "topics": [
+        { "name": "Exoplanets", "aim": "Our programme will work through public catalogues and explain which worlds are worth a closer look in the search for life.", "fact": "The first planet around a Sun-like star was found in 1995. Today the NASA Exoplanet Archive lists more than 6,000 confirmed exoplanets (as of 2025); most were found with the transit method.", "src": ["nobel", "archive"] },
+        { "name": "Signals", "aim": "We aim to learn how natural and artificial signals are told apart, and to document openly what we find, even when it is nothing.", "fact": "To date there is no confirmed detection of life beyond Earth. That is the honest starting point of any search.", "src": ["life"] },
+        { "name": "Habitable zones", "aim": "We aim to show where liquid water could exist, and what a habitable zone does and does not tell us.", "fact": "For the Sun, the conservative habitable zone runs from about 0.99 to 1.70 au. Proxima Centauri b, about 4.2 light years away, orbits its star inside that star's habitable zone.", "src": ["hz", "proxima"] }
+      ],
+      "diagram": "Transit method, schematic: when a planet passes in front of its star, the star dims by a tiny fraction. The depth and rhythm of the dip give the planet's size and orbital period."
+    }
+  },
+  {
+    "id": "mars", "code": "P-02", "place": "mars", "name": "Mars", "domain": "mars.rrrgruppe.de",
+    "de": {
+      "placeName": "Mars", "verb": "Mars erreichen.",
+      "question": "Wie kommen Menschen zum Mars, und wie bleiben sie dort?",
+      "aim": "Wir wollen die ganze Kette durchdenken, vom Start bis zum Alltag auf der Oberfläche: Transport, Habitat, Nahrung und ein Zeitplan, der sich an der Physik orientiert.",
+      "short": "Zum Mars kommen und dort leben: Transport, Habitat, Nahrung, Zeitplan.",
+      "topics": [
+        { "name": "Transport", "aim": "Unser Programm soll Flugbahnen, Startfenster und Massenbudgets nachvollziehbar durchrechnen.", "fact": "Erde und Mars stehen nur etwa alle 26 Monate günstig zueinander. Eine energiesparende Hohmann-Bahn dauert rund 259 Tage; ein Funksignal braucht je nach Stellung etwa 3 bis 22 Minuten.", "src": ["marsfact", "jpl"] },
+        { "name": "Habitat", "aim": "Wir wollen verstehen, was ein Lebensraum leisten muss, der Druck, Kälte und Strahlung standhält.", "fact": "Der Luftdruck am Boden liegt bei rund 6 Millibar, unter einem Prozent des irdischen, die Luft besteht zu etwa 95 % aus CO₂. Curiosity hat an der Oberfläche im Mittel etwa 0,67 Millisievert Strahlung pro Tag gemessen.", "src": ["marsfact", "rad"] },
+        { "name": "Nahrung", "aim": "Wir wollen untersuchen, wie sich Nahrung und Atemluft vor Ort gewinnen lassen, statt alles mitzubringen.", "fact": "Auf der ISS wurde 2015 erstmals dort angebauter Salat gegessen. Das NASA-Experiment MOXIE hat auf dem Mars aus der CO₂-Atmosphäre insgesamt 122 Gramm Sauerstoff gewonnen.", "src": ["veggie", "moxie"] },
+        { "name": "Zeitplan", "aim": "Einen Zeitplan veröffentlichen wir erst, wenn er belastbar ist. Bis dahin steht hier keiner.", "fact": "Ein Marsjahr dauert 687 Erdtage, ein Marstag (Sol) 24 Stunden und 39,6 Minuten. Die Schwerkraft beträgt 3,71 m/s², rund 38 % der irdischen.", "src": ["marsfact"] }
+      ],
+      "diagram": "Hohmann-Transfer, idealisiert mit kreisförmigen Bahnen: Die halbe Ellipse berührt die Erdbahn beim Start und die Marsbahn bei der Ankunft. Beim Start muss der Mars rund 44° vor der Erde stehen."
+    },
+    "en": {
+      "placeName": "Mars", "verb": "Reach Mars.",
+      "question": "How do people get to Mars, and how do they stay?",
+      "aim": "We aim to think the whole chain through, from launch to daily life on the surface: transport, habitat, food, and a timeline that follows the physics.",
+      "short": "Getting to Mars and living there: transport, habitat, food, timeline.",
+      "topics": [
+        { "name": "Transport", "aim": "Our programme will work through trajectories, launch windows and mass budgets in a way anyone can follow.", "fact": "Earth and Mars line up favourably only about every 26 months. An energy-saving Hohmann transfer takes about 259 days; a radio signal needs roughly 3 to 22 minutes, depending on where the planets are.", "src": ["marsfact", "jpl"] },
+        { "name": "Habitat", "aim": "We aim to understand what a living space must do to hold against low pressure, cold and radiation.", "fact": "Surface pressure is about 6 millibar, under one percent of Earth's, and the air is about 95% CO₂. Curiosity measured an average of about 0.67 millisievert of radiation per day on the surface.", "src": ["marsfact", "rad"] },
+        { "name": "Food", "aim": "We aim to study how food and breathable air can be produced on site instead of shipping everything.", "fact": "In 2015, astronauts on the ISS ate lettuce grown on board for the first time. NASA's MOXIE experiment produced a total of 122 grams of oxygen from the CO₂ atmosphere of Mars.", "src": ["veggie", "moxie"] },
+        { "name": "Timeline", "aim": "We will publish a timeline only when it can bear weight. Until then, there is none here.", "fact": "A Mars year lasts 687 Earth days, a Mars day (sol) 24 hours and 39.6 minutes. Gravity is 3.71 m/s², about 38% of Earth's.", "src": ["marsfact"] }
+      ],
+      "diagram": "Hohmann transfer, idealised with circular orbits: the half ellipse touches Earth's orbit at departure and Mars's orbit at arrival. At departure, Mars has to be about 44° ahead of Earth."
+    }
+  },
+  {
+    "id": "energy", "code": "P-03", "place": "sun", "name": "Energy", "domain": "energy.rrrgruppe.de",
+    "de": {
+      "placeName": "Sonne", "verb": "Energie ernten.",
+      "question": "Woher kommt die Energie, im All und auf der Erde?",
+      "aim": "Wir wollen Energiequellen vergleichen, die im Weltraum funktionieren und der Erde nützen können: Solarstrom aus dem All, Speicher und nukleare Optionen.",
+      "short": "Energie für den Weltraum und die Erde: Weltraum-Solar, Speicher, nukleare Optionen.",
+      "topics": [
+        { "name": "Weltraum-Solar", "aim": "Unser Programm soll durchrechnen, unter welchen Bedingungen Solarstrom aus dem All sinnvoll wäre, und wo die offenen Fragen liegen.", "fact": "Oberhalb der Atmosphäre liefert die Sonne in Erdentfernung rund 1.361 W/m². 2023 hat Caltechs Demonstrator SSPD-1 erstmals Energie im All drahtlos übertragen; die ESA untersucht das Konzept in der Initiative SOLARIS.", "src": ["tsi", "sspd", "solaris"] },
+        { "name": "Speicher", "aim": "Wir wollen verstehen, wie Systeme Nacht, Schatten und Staub überbrücken.", "fact": "Am Mars kommen im Mittel nur noch rund 586 W/m² an. Der solarbetriebene NASA-Rover Opportunity verstummte 2018 während eines planetenweiten Staubsturms.", "src": ["marsfact", "oppy"] },
+        { "name": "Nukleare Optionen", "aim": "Wir wollen nukleare Energiequellen nüchtern einordnen: was sie leisten, was sie kosten, welche Risiken sie tragen.", "fact": "2018 hat die NASA mit dem Experiment KRUSTY einen kleinen Spaltreaktor für den Weltraum am Boden getestet. Das Konzept Kilopower ist auf 1 bis 10 Kilowatt elektrische Leistung ausgelegt.", "src": ["krusty"] }
+      ],
+      "diagram": "Abstandsgesetz: Die Bestrahlungsstärke fällt mit dem Quadrat der Entfernung zur Sonne. Auf logarithmischen Achsen wird daraus eine Gerade. Werte berechnet aus 1.361 W/m² bei 1 AE und der mittleren Entfernung."
+    },
+    "en": {
+      "placeName": "The Sun", "verb": "Harvest energy.",
+      "question": "Where does the power come from, in space and on Earth?",
+      "aim": "We aim to compare energy sources that work in space and can serve Earth: solar power from orbit, storage, and nuclear options.",
+      "short": "Power for space and Earth: space solar, storage, nuclear options.",
+      "topics": [
+        { "name": "Space solar", "aim": "Our programme will work out under which conditions solar power from space would make sense, and where the open questions are.", "fact": "Above the atmosphere, at Earth's distance, the Sun delivers about 1,361 W/m². In 2023, Caltech's SSPD-1 demonstrator transmitted power wirelessly in space for the first time; ESA is studying the concept in its SOLARIS initiative.", "src": ["tsi", "sspd", "solaris"] },
+        { "name": "Storage", "aim": "We aim to understand how systems get through night, shadow and dust.", "fact": "At Mars, only about 586 W/m² arrive on average. NASA's solar-powered rover Opportunity fell silent in 2018 during a planet-wide dust storm.", "src": ["marsfact", "oppy"] },
+        { "name": "Nuclear options", "aim": "We aim to assess nuclear power sources soberly: what they deliver, what they cost, which risks they carry.", "fact": "In 2018, NASA ground-tested a small fission reactor for space in the KRUSTY experiment. The Kilopower concept is designed for 1 to 10 kilowatts of electrical power.", "src": ["krusty"] }
+      ],
+      "diagram": "Inverse-square law: irradiance falls with the square of the distance from the Sun. On logarithmic axes that is a straight line. Values computed from 1,361 W/m² at 1 au and each planet's mean distance."
+    }
+  }
+]

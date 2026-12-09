@@ -1,0 +1,78 @@
+---
+import Base from '../layouts/Base.astro';
+import SolarSystem from './SolarSystem.astro';
+import Transit from './Transit.astro';
+import Transfer from './Transfer.astro';
+import Irradiance from './Irradiance.astro';
+import programmes from '../data/programmes.json';
+import sources from '../data/sources.json';
+import { ui, paths, type Lang } from '../lib/ui';
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const t = ui[lang].home, tp = ui[lang].programmes;
+const marks = ['is', 'goal', 'not'];
+const homeSources = ['jpl', 'hz', 'tsi', 'archive'] as const;
+---
+<Base title={t.title} description={t.description} lang={lang} page="home">
+  <main id="main">
+    <SolarSystem lang={lang} />
+
+    <section class="sec wrap" aria-labelledby="status-h">
+      <p class="sec__label mono"><span>01</span>{t.status.kicker}</p>
+      <div class="sec__body">
+        <h2 id="status-h">{t.status.title}</h2>
+        <p class="sec__intro">{t.status.intro}</p>
+        <div class="ledger">
+          {t.status.cols.map((c, i) => (
+            <div class={`ledger__col ledger__col--${marks[i]}`}>
+              <h3 class="mono">{c.h}</h3>
+              <ul>{c.items.map((it) => <li>{it}</li>)}</ul>
+            </div>
+          ))}
+        </div>
+        <p class="sec__foot">{t.status.foot}</p>
+      </div>
+    </section>
+
+    <section class="sec wrap" aria-labelledby="prog-h">
+      <p class="sec__label mono"><span>02</span>{t.prog.kicker}</p>
+      <div class="sec__body">
+        <h2 id="prog-h">{t.prog.title}</h2>
+        <ol class="routes">
+          {programmes.map((p) => (
+            <li class={`route route--${p.id}`}>
+              <p class="route__meta mono"><span>{p.code}</span><span>{p[lang].placeName}</span></p>
+              <div class="route__text">
+                <h3><a href={`${paths[lang].programmes}#${p.id}`}>{p[lang].question}</a></h3>
+                <p>{p[lang].short}</p>
+                <p class="route__name mono">{p.name} · {tp.status}: {ui[lang].stage}</p>
+              </div>
+              <div class="route__fig" aria-hidden="true">
+                {p.id === 'extraterrestrial' && <Transit t={tp.tr} compact />}
+                {p.id === 'mars' && <Transfer t={tp.ho} compact />}
+                {p.id === 'energy' && <Irradiance t={tp.ir} lang={lang} compact />}
+              </div>
+            </li>
+          ))}
+        </ol>
+        <p class="sec__foot"><a class="arrow" href={paths[lang].programmes}>{t.prog.all}</a></p>
+      </div>
+    </section>
+
+    <section class="sec wrap" aria-labelledby="method-h">
+      <p class="sec__label mono"><span>03</span>{t.method.kicker}</p>
+      <div class="sec__body">
+        <h2 id="method-h">{t.method.title}</h2>
+        <div class="prose">{t.method.body.map((b) => <p>{b}</p>)}</div>
+        <h3 class="mono src__h">{t.method.sources}</h3>
+        <ul class="src">
+          {homeSources.map((id) => <li><a href={sources[id].url} rel="noopener">{sources[id].label}</a></li>)}
+        </ul>
+        <div class="next">
+          <h3>{t.next.title}</h3>
+          <p>{t.next.body}</p>
+        </div>
+      </div>
+    </section>
+  </main>
+</Base>

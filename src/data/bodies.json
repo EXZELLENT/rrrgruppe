@@ -1,0 +1,20 @@
+{
+  "_source": "Keplerian elements at J2000 and mean-longitude rates: JPL Solar System Dynamics, 'Approximate Positions of the Planets' (Standish), https://ssd.jpl.nasa.gov/planets/approx_pos.html. a in au, angles in degrees, rate in degrees per Julian century. Only the mean longitude is advanced in time, so positions are approximations.",
+  "planets": [
+    { "id": "mercury", "de": "Merkur",  "en": "Mercury", "a": 0.38709927, "e": 0.20563593, "I": 7.00497902, "L": 252.25032350, "peri": 77.45779628,  "node": 48.33076593,  "rate": 149472.67411175, "size": 0.40 },
+    { "id": "venus",   "de": "Venus",   "en": "Venus",   "a": 0.72333566, "e": 0.00677672, "I": 3.39467605, "L": 181.97909950, "peri": 131.60246718, "node": 76.67984255,  "rate": 58517.81538729,  "size": 0.46 },
+    { "id": "earth",   "de": "Erde",    "en": "Earth",   "a": 1.00000261, "e": 0.01671123, "I": -0.00001531, "L": 100.46457166, "peri": 102.93768193, "node": 0.0,          "rate": 35999.37244981,  "size": 0.50 },
+    { "id": "mars",    "de": "Mars",    "en": "Mars",    "a": 1.52371034, "e": 0.09339410, "I": 1.84969142, "L": -4.55343205,  "peri": -23.94362959, "node": 49.55953891,  "rate": 19140.30268499,  "size": 0.28 },
+    { "id": "jupiter", "de": "Jupiter", "en": "Jupiter", "a": 5.20288700, "e": 0.04838624, "I": 1.30439695, "L": 34.39644051,  "peri": 14.72847983,  "node": 100.47390909, "rate": 3034.74612775,   "size": 1.30 },
+    { "id": "saturn",  "de": "Saturn",  "en": "Saturn",  "a": 9.53667594, "e": 0.05386179, "I": 2.48599187, "L": 49.95424423,  "peri": 92.59887831,  "node": 113.66242448, "rate": 1222.49362201,   "size": 1.10 },
+    { "id": "uranus",  "de": "Uranus",  "en": "Uranus",  "a": 19.18916464, "e": 0.04725744, "I": 0.77263783, "L": 313.23810451, "peri": 170.95427630, "node": 74.01692503,  "rate": 428.48202785,    "size": 0.75 },
+    { "id": "neptune", "de": "Neptun",  "en": "Neptune", "a": 30.06992276, "e": 0.00859048, "I": 1.77004347, "L": -55.12002969, "peri": 44.96476227,  "node": 131.78422574, "rate": 218.45945325,    "size": 0.72 }
+  ],
+  "constants": {
+    "solarConstant": 1361,
+    "auKm": 149597870.7,
+    "auLightSeconds": 499.004784,
+    "hzInnerAu": 0.99,
+    "hzOuterAu": 1.70
+  }
+}
