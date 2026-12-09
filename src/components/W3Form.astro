@@ -1,0 +1,75 @@
+---
+// A form that posts to Web3Forms. While the access key is the placeholder, every field stays disabled and the page says so.
+// Fields go in the default slot. One form per page.
+import { href, type Lang } from '../i18n';
+import config from '../data/site.json';
+interface Props { lang: Lang; subject: string; send: string; formId: string }
+const { lang, subject, send, formId } = Astro.props;
+const key = config.web3formsAccessKey;
+const live = !!key && !key.startsWith('TODO');
+const T = lang === 'de'
+  ? { off: 'Das Formular wird freigeschaltet, sobald unser Postfach eingerichtet ist.', ok: 'Danke. Ihre Nachricht ist angekommen.', err: 'Das hat nicht geklappt. Bitte versuchen Sie es später noch einmal.', sending: 'Wird gesendet …',
+      privacy: ['Wir nutzen Ihre Angaben nur, um auf Ihre Nachricht zu antworten. Das Formular wird über den Dienst Web3Forms übermittelt. Mehr dazu im ', 'Datenschutzhinweis', '.'] }
+  : { off: 'The form will open as soon as our inbox is set up.', ok: 'Thank you. Your message has arrived.', err: 'That did not work. Please try again later.', sending: 'Sending …',
+      privacy: ['We use your details only to answer your message. The form is sent through the Web3Forms service. More in the ', 'privacy notice', '.'] };
+---
+<form class="w3f reticle" id={formId} action="https://api.web3forms.com/submit" method="POST" data-w3f data-ok={T.ok} data-err={T.err} data-sending={T.sending} aria-describedby={live ? undefined : `${formId}-off`}>
+  <!-- WEB3FORMS ACCESS KEY: set "web3formsAccessKey" in src/data/site.json (see TODO-OWNER.md) -->
+  <input type="hidden" name="access_key" value={key} />
+  <input type="hidden" name="subject" value={subject} />
+  <input type="hidden" name="from_name" value="rrrgruppe.de" />
+  <input type="checkbox" name="botcheck" class="sr-only" tabindex="-1" autocomplete="off" aria-hidden="true" />
+  <fieldset disabled={!live}>
+    <slot />
+    <p class="note">{T.privacy[0]}<a href="https://exzellentgruppe.de/datenschutz" lang="de">{T.privacy[1]}</a>{T.privacy[2]}</p>
+    <button type="submit" class="send">{send} <span aria-hidden="true">→</span></button>
+  </fieldset>
+  {!live && <p id={`${formId}-off`} class="mono muted off"><span class="dot" aria-hidden="true"></span>{T.off}</p>}
+  <p class="result" role="status" data-result></p>
+</form>
+
+<script>
+  document.querySelectorAll<HTMLFormElement>('[data-w3f]').forEach((form) => {
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const out = form.querySelector<HTMLElement>('[data-result]')!;
+      const btn = form.querySelector<HTMLButtonElement>('button[type="submit"]')!;
+      out.textContent = form.dataset.sending!;
+      btn.disabled = true;
+      try {
+        const res = await fetch(form.action, { method: 'POST', headers: { Accept: 'application/json' }, body: new FormData(form) });
+        const json = await res.json();
+        out.textContent = json.success ? form.dataset.ok! : form.dataset.err!;
+        if (json.success) form.reset();
+      } catch { out.textContent = form.dataset.err!; }
+      btn.disabled = false;
+    });
+  });
+</script>
+
+<style>
+  .w3f { padding: var(--s-5); border: 1px solid var(--brand-rule); display: grid; gap: var(--s-3); }
+  fieldset { border: 0; margin: 0; padding: 0; display: grid; gap: var(--s-4); min-width: 0; }
+  .w3f :global(.f) { display: grid; gap: var(--s-2); }
+  .w3f :global(.f > label), .w3f :global(legend) { font-family: var(--font-mono); font-size: var(--t-xs); letter-spacing: .08em; text-transform: uppercase; color: var(--brand-muted); }
+  .w3f :global(input:not([type="checkbox"]):not([type="radio"])), .w3f :global(textarea), .w3f :global(select) {
+    font: inherit; color: var(--brand-ink); background: transparent; border: 0; border-bottom: 1px solid var(--brand-muted);
+    padding: var(--s-2) 0; border-radius: 0; resize: vertical; width: 100%; }
+  .w3f :global(select) { background: var(--brand-bg); min-height: 44px; }
+  .w3f :global(input:focus-visible), .w3f :global(textarea:focus-visible), .w3f :global(select:focus-visible) { outline: none; border-bottom-color: var(--brand-accent); box-shadow: 0 1px 0 var(--brand-accent); }
+  .w3f :global(fieldset.choices) { display: flex; flex-wrap: wrap; gap: var(--s-2) var(--s-4); padding: 0; border: 0; }
+  .w3f :global(fieldset.choices legend) { width: 100%; margin-bottom: var(--s-2); }
+  .w3f :global(.choice) { display: inline-flex; align-items: center; gap: var(--s-2); min-height: 44px; cursor: pointer; }
+  .w3f :global(.choice input) { width: 18px; height: 18px; accent-color: var(--brand-accent); }
+  .w3f :global(.choice input:focus-visible) { outline: 2px solid var(--brand-accent); outline-offset: 2px; }
+  .note { font-size: var(--t-sm); color: var(--brand-muted); }
+  .send { justify-self: start; font-family: var(--font-mono); font-size: var(--t-sm); letter-spacing: .06em; text-transform: uppercase;
+    background: var(--brand-accent); color: var(--brand-on-accent); border: 0; padding: var(--s-3) var(--s-4); cursor: pointer; min-height: 44px; }
+  .send:focus-visible { outline: 2px solid var(--brand-ink); outline-offset: 3px; }
+  fieldset:disabled { opacity: .55; }
+  fieldset:disabled .send { cursor: not-allowed; background: var(--brand-rule); color: var(--brand-ink); }
+  .off { display: flex; align-items: center; gap: var(--s-2); text-transform: none; letter-spacing: .02em; }
+  .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--brand-accent); flex: none; }
+  .result:empty { display: none; }
+  @media (max-width: 560px) { .w3f { padding: var(--s-4) var(--s-3); } }
+</style>

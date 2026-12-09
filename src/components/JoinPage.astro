@@ -1,0 +1,122 @@
+---
+// Join: what could be offered later, what is open now (src/data/openings.json, empty = nothing), and an interest form.
+import Base from '../layouts/Base.astro';
+import PageHead from './PageHead.astro';
+import W3Form from './W3Form.astro';
+import data from '../data/openings.json';
+import { routes, type Lang } from '../i18n';
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const de = lang === 'de';
+type Opening = { kind: string; title: Record<Lang, string>; text: Record<Lang, string>; programme: string };
+const openings = data.openings as Opening[];
+const C = de ? {
+  title: 'Mitmachen · RRR Gruppe', desc: 'Studierendenprojekte, Abschlussarbeiten, Praktika: was es bei der RRR Gruppe heute gibt, was wir später anbieten wollen, und wie Sie Interesse melden.',
+  k: 'Mitmachen', h1: ['Mitmachen.', 'Ehrlich gesagt: ganz am Anfang.'],
+  lede: 'Wir stehen in der Visionsphase. Es gibt heute keine ausgeschriebenen Stellen, Praktika oder Projekte. Wer sich für unsere Fragen interessiert, kann sich trotzdem schon melden.',
+  openK: 'Offen', openNone: ['Gerade ist nichts ausgeschrieben.', 'Sobald es ein echtes Angebot gibt, steht es hier, mit Aufgabe, Umfang und Ansprechperson.'],
+  kinds: { project: 'Projekt', thesis: 'Abschlussarbeit', internship: 'Praktikum' } as Record<string, string>,
+  laterK: 'Was wir anbieten wollen', laterNote: 'Ziele, keine Zusagen.',
+  later: [
+    ['Studierendenprojekte', 'Wir wollen offene Fragen aus den drei Programmen so aufbereiten, dass Studierende sie in Projekten bearbeiten können, etwa Bahnrechnungen, Energiebilanzen oder Auswertungen öffentlicher Exoplanetendaten.'],
+    ['Abschlussarbeiten', 'Wir wollen Themen für Bachelor- und Masterarbeiten beschreiben, sobald wir sie ausreichend begründen können. Die Betreuung läge an Ihrer Hochschule.'],
+    ['Praktika', 'Praktika wird es erst geben, wenn wir eine Aufgabe und eine Betreuung anbieten können, die den Namen verdienen.'],
+  ],
+  formK: 'Interesse melden', formH: 'Sagen Sie uns, was Sie interessiert.',
+  formP: 'Wir lesen jede Nachricht. Wir können nicht versprechen, dass daraus ein Projekt oder eine Stelle wird. Wenn etwas Passendes entsteht, melden wir uns.',
+  name: 'Name', email: 'E-Mail', status: 'Ich bin', statuses: ['Studentin oder Student', 'in der Forschung tätig', 'berufstätig', 'Sonstiges'],
+  progs: 'Welche Programme interessieren Sie?', msg: 'Was möchten Sie beitragen oder lernen?', field: 'Fach oder Hochschule (optional)', send: 'Interesse senden', subject: 'Mitmachen: Interesse über rrrgruppe.de',
+} : {
+  title: 'Join · RRR Gruppe', desc: 'Student projects, theses, internships: what exists at RRR Gruppe today, what we aim to offer later, and how to register your interest.',
+  k: 'Join', h1: ['Join.', 'Honestly: right at the start.'],
+  lede: 'We are at the vision stage. Today there are no open positions, internships or projects. If our questions interest you, you can still get in touch now.',
+  openK: 'Open now', openNone: ['Nothing is open right now.', 'As soon as there is a real offer, it will be listed here, with the task, the scope and a contact person.'],
+  kinds: { project: 'Project', thesis: 'Thesis', internship: 'Internship' } as Record<string, string>,
+  laterK: 'What we aim to offer', laterNote: 'Goals, not promises.',
+  later: [
+    ['Student projects', 'We aim to prepare open questions from the three programmes so that students can work on them in projects, such as trajectory calculations, energy budgets or analyses of public exoplanet data.'],
+    ['Theses', 'We aim to describe topics for bachelor’s and master’s theses once we can justify them well enough. Supervision would be at your university.'],
+    ['Internships', 'There will be internships only once we can offer a task and supervision worth the name.'],
+  ],
+  formK: 'Register interest', formH: 'Tell us what interests you.',
+  formP: 'We read every message. We cannot promise that it will lead to a project or a position. If something suitable comes up, we will be in touch.',
+  name: 'Name', email: 'Email', status: 'I am', statuses: ['a student', 'working in research', 'working in industry or elsewhere', 'other'],
+  progs: 'Which programmes interest you?', msg: 'What would you like to contribute or learn?', field: 'Subject or university (optional)', send: 'Send interest', subject: 'Join: interest via rrrgruppe.de',
+};
+const progs = [['energy', 'Energy'], ['mars', 'Mars'], ['extraterrestrial', 'Extraterrestrial']];
+---
+<Base title={C.title} description={C.desc} lang={lang} route="join">
+  <main id="main">
+    <PageHead kicker={C.k} title={C.h1} lede={C.lede} />
+
+    <section class="section" aria-labelledby="open-h">
+      <div class="wrap">
+        <p class="kicker mono"><b>01</b><span id="open-h">{C.openK}</span><span>{openings.length}</span></p>
+        {openings.length === 0 ? (
+          <div class="none" data-reveal>
+            <span class="sq" aria-hidden="true"></span>
+            <div><h2 class="h-xl">{C.openNone[0]}</h2><p class="prose">{C.openNone[1]}</p></div>
+          </div>
+        ) : (
+          <ul class="openings">{openings.map((o) => <li><p class="mono accent">{C.kinds[o.kind] ?? o.kind} · {o.programme}</p><h2>{o.title[lang]}</h2><p class="prose">{o.text[lang]}</p></li>)}</ul>
+        )}
+      </div>
+    </section>
+
+    <section class="section" aria-labelledby="later-h">
+      <div class="wrap">
+        <p class="kicker mono"><b>02</b><span id="later-h">{C.laterK}</span><span>{C.laterNote}</span></p>
+        <ol class="later">
+          {C.later.map(([h, p], i) => (
+            <li data-reveal><span class="mono muted">{String.fromCharCode(65 + i)}</span><h3>{h}</h3><p class="prose">{p}</p></li>
+          ))}
+        </ol>
+      </div>
+    </section>
+
+    <section class="section" id="interesse" aria-labelledby="form-h">
+      <div class="wrap form-grid">
+        <div class="form-intro">
+          <p class="kicker mono"><b>03</b><span>{C.formK}</span><span></span></p>
+          <h2 id="form-h" class="h-xl">{C.formH}</h2>
+          <p class="prose">{C.formP}</p>
+        </div>
+        <div class="form-box">
+          <W3Form lang={lang} subject={C.subject} send={C.send} formId="join">
+            <div class="f"><label for="jf-name">{C.name}</label><input id="jf-name" name="name" autocomplete="name" required /></div>
+            <div class="f"><label for="jf-email">{C.email}</label><input id="jf-email" name="email" type="email" autocomplete="email" required /></div>
+            <div class="f"><label for="jf-status">{C.status}</label><select id="jf-status" name="status">{C.statuses.map((s) => <option>{s}</option>)}</select></div>
+            <div class="f"><label for="jf-field">{C.field}</label><input id="jf-field" name="field_or_university" /></div>
+            <fieldset class="choices">
+              <legend>{C.progs}</legend>
+              {progs.map(([v, l]) => <label class="choice"><input type="checkbox" name="programmes" value={v} /> {l}</label>)}
+            </fieldset>
+            <div class="f"><label for="jf-msg">{C.msg}</label><textarea id="jf-msg" name="message" rows="5" required></textarea></div>
+          </W3Form>
+        </div>
+      </div>
+    </section>
+  </main>
+</Base>
+
+<style>
+  .none { display: grid; grid-template-columns: auto 1fr; gap: var(--s-4); align-items: start; max-width: 860px; }
+  .none > div { display: grid; gap: var(--s-3); }
+  .sq { width: 14px; height: 14px; border: 1px solid var(--brand-muted); margin-top: 14px; }
+  .openings { list-style: none; margin: 0; padding: 0; }
+  .openings li { padding-block: var(--s-4); border-top: 1px solid var(--brand-rule); display: grid; gap: var(--s-2); }
+  .later { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--s-5); }
+  .later li { display: grid; gap: var(--s-3); align-content: start; padding-top: var(--s-3); border-top: 1px dashed var(--brand-faint); }
+  .later li:nth-child(2) { margin-top: var(--s-6); }
+  .later li:nth-child(3) { margin-top: var(--s-8); }
+  .later h3 { font-size: var(--t-lg); color: var(--brand-muted); }
+  .form-grid { display: grid; grid-template-columns: repeat(12, 1fr); column-gap: var(--s-4); row-gap: var(--s-6); }
+  .form-intro { grid-column: 1 / span 5; display: grid; gap: var(--s-4); align-content: start; }
+  .form-intro .kicker { margin-bottom: var(--s-2); }
+  .form-box { grid-column: 7 / -1; }
+  @media (max-width: 960px) {
+    .later { grid-template-columns: 1fr; }
+    .later li:nth-child(n) { margin-top: 0; }
+    .form-intro, .form-box { grid-column: 1 / -1; }
+  }
+</style>
