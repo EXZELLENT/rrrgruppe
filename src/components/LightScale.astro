@@ -1,0 +1,75 @@
+---
+// How long light takes, on a logarithmic axis from one second to ten years.
+import type { Lang } from '../i18n';
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const C = 299792.458; // km/s
+const YEAR = 365.25 * 86400;
+const de = lang === 'de';
+const marks = [
+  { t: 384400 / C, label: de ? 'Erde → Mond' : 'Earth → Moon', val: de ? '1,3 s' : '1.3 s' },
+  { t: 149597870.7 / C, label: de ? 'Sonne → Erde' : 'Sun → Earth', val: '8,3 min'.replace(',', de ? ',' : '.') },
+  { t: 54.6e6 / C, t2: 401.3e6 / C, label: de ? 'Erde → Mars' : 'Earth → Mars', val: '3–22 min', mars: true },
+  { t: 4495.1e6 / C, label: de ? 'Sonne → Neptun' : 'Sun → Neptune', val: de ? '4,2 h' : '4.2 h' },
+  { t: 4.24 * YEAR, label: de ? 'Sonne → Proxima Centauri' : 'Sun → Proxima Centauri', val: de ? '4,24 Jahre' : '4.24 years', far: true },
+];
+const min = 0, max = Math.log10(10 * YEAR);
+const X0 = 24, X1 = 976;
+const x = (t: number) => X0 + ((Math.log10(t) - min) / (max - min)) * (X1 - X0);
+const ticks = [
+  { t: 1, l: '1 s' }, { t: 60, l: '1 min' }, { t: 3600, l: '1 h' }, { t: 86400, l: de ? '1 Tag' : '1 day' },
+  { t: 30.44 * 86400, l: de ? '1 Monat' : '1 month' }, { t: YEAR, l: de ? '1 Jahr' : '1 year' },
+];
+const T = de
+  ? { title: 'Lichtlaufzeiten auf logarithmischer Achse, von einer Sekunde bis zehn Jahre', calc: 'Berechnet aus Entfernung ÷ Lichtgeschwindigkeit. Entfernungen: NASA NSSDC Fact Sheets; Proxima Centauri: NASA Exoplanet Archive.', axis: 'Licht braucht …' }
+  : { title: 'Light travel times on a logarithmic axis, from one second to ten years', calc: 'Calculated as distance ÷ speed of light. Distances: NASA NSSDC fact sheets; Proxima Centauri: NASA Exoplanet Archive.', axis: 'Light takes …' };
+---
+<figure class="ls">
+  <div class="scroller">
+    <svg viewBox="0 0 1000 260" role="img" aria-label={T.title}>
+      <line x1={X0} y1="200" x2={X1} y2="200" stroke="#4A5163" />
+      {ticks.map((k) => (
+        <g>
+          <line x1={x(k.t)} y1="194" x2={x(k.t)} y2="206" stroke="#8A93A6" />
+          <text x={x(k.t)} y="228" text-anchor="middle" class="tk">{k.l}</text>
+        </g>
+      ))}
+      {marks.map((m, i) => {
+        const layout = [
+          { y: 150, anchor: 'start', at: 'a' },
+          { y: 150, anchor: 'end', at: 'a' },
+          { y: 80, anchor: 'start', at: 'b' },
+          { y: 130, anchor: 'middle', at: 'a' },
+          { y: 120, anchor: 'end', at: 'a' },
+        ][i];
+        const xa = x(m.t), xb = m.t2 ? x(m.t2) : xa;
+        const lx = layout.at === 'b' ? xb : xa;
+        const tx = layout.anchor === 'start' ? lx + 8 : layout.anchor === 'end' ? lx - 8 : lx;
+        const y = layout.y;
+        return (
+          <g class={m.mars ? 'mk is-mars' : m.far ? 'mk is-far' : 'mk'}>
+            {m.t2 ? <rect x={xa} y="196" width={xb - xa} height="8" /> : <circle cx={xa} cy="200" r="5" />}
+            <line x1={lx} y1="192" x2={lx} y2={y - 30} />
+            <text x={tx} y={y - 16} text-anchor={layout.anchor} class="lb">{m.label}</text>
+            <text x={tx} y={y + 4} text-anchor={layout.anchor} class="vl">{m.val}</text>
+          </g>
+        );
+      })}
+    </svg>
+  </div>
+  <p class="src"><a href="https://nssdc.gsfc.nasa.gov/planetary/factsheet/" rel="noopener" target="_blank">{T.calc}</a></p>
+</figure>
+
+<style>
+  .ls { margin: 0; display: grid; gap: var(--s-3); }
+  .scroller { overflow-x: auto; scrollbar-width: thin; }
+  svg { min-width: 680px; width: 100%; height: auto; }
+  .tk { font-family: var(--font-mono); font-size: 13px; fill: var(--brand-muted); letter-spacing: 0.04em; }
+  .lb { font-family: var(--font-mono); font-size: 13px; fill: var(--brand-muted); text-transform: uppercase; letter-spacing: 0.08em; }
+  .vl { font-family: var(--font-mono); font-size: 17px; fill: var(--brand-ink); }
+  .mk circle, .mk rect { fill: var(--brand-ink); }
+  .mk line { stroke: #4A5163; }
+  .is-mars circle, .is-mars rect { fill: var(--brand-accent); }
+  .is-mars .vl { fill: var(--brand-accent); }
+  .is-far .vl { font-size: 22px; }
+</style>

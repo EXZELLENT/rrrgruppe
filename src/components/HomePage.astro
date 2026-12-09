@@ -1,0 +1,203 @@
+---
+import Base from '../layouts/Base.astro';
+import Orrery from './Orrery.astro';
+import Glyph from './Glyph.astro';
+import ContactForm from './ContactForm.astro';
+import { routes, type Lang } from '../i18n';
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+
+const C = {
+  de: {
+    title: 'RRR Gruppe · Raumfahrt in der Exzellent Gruppe',
+    desc: 'RRR Gruppe ist das Raumfahrt-Vorhaben der Exzellent Gruppe. Drei Programme in der Visionsphase: Energy, Mars und Extraterrestrial.',
+    ledgerK: 'Stand der Dinge',
+    ledgerH: 'Was es heute gibt. Und was noch nicht.',
+    ledgerP: 'Raumfahrt lebt von Vertrauen. Darum trennen wir auf dieser Seite streng zwischen dem, was existiert, und dem, was wir anstreben.',
+    exists: 'Gibt es heute',
+    notYet: 'Gibt es noch nicht',
+    existsList: ['Eine Vision für drei Programme', 'Eine erste Gliederung jedes Programms', 'Diese Website'],
+    notYetList: ['Missionen oder Starts', 'Hardware, Prototypen oder Patente', 'Partner, Kunden oder Finanzierung', 'Forschungsergebnisse'],
+    progK: 'Drei Programme',
+    progH: 'Drei Fragen, jede mit einem Ort am Himmel.',
+    later: 'Eigene Website folgt',
+    more: 'Mehr zum Programm',
+    progs: [
+      { id: 'energy', name: 'Energy', place: 'Die Sonne', q: 'Wie versorgen wir Leben im All mit Energie, und auf der Erde gleich mit?', aim: 'Wir wollen Solarenergie aus dem All, Speicher und nukleare Optionen gemeinsam betrachten: als ein Energiesystem für Raumfahrt und Erde.' },
+      { id: 'mars', name: 'Mars', place: 'Der Mars', q: 'Wie kommen Menschen zum Mars, und wie könnten sie dort leben?', aim: 'Unser Programm soll Transport, Habitat, Nahrung und einen realistischen Zeitplan als zusammenhängende Aufgabe untersuchen.' },
+      { id: 'extraterrestrial', name: 'Extra­terrestrial', place: 'Proxima Centauri b', q: 'Gibt es Leben außerhalb der Erde, und wie würden wir es erkennen?', aim: 'Wir wollen die Suche nach Leben verständlich machen und begleiten: Exoplaneten, Signale und habitable Zonen, mit offenen Daten.' },
+    ],
+    principlesK: 'Wie wir arbeiten',
+    principles: [
+      ['Ziel ist Ziel.', 'Wir schreiben „wir wollen“, solange es nur ein Ziel ist. Was existiert, sagen wir genau so.'],
+      ['Jede Zahl hat eine Quelle.', 'Wissenschaftliche Angaben verlinken wir auf NASA, ESO und andere öffentliche Quellen.'],
+      ['Nur echte Namen.', 'Menschen und Partner nennen wir erst, wenn es sie wirklich gibt und sie zugestimmt haben.'],
+    ],
+    contactK: 'Kontakt',
+    contactH: 'Sie arbeiten an denselben Fragen?',
+    contactP: 'Wir freuen uns über Nachrichten von Forschenden, Studierenden und allen, die neugierig sind. Wir melden uns, sobald wir können.',
+  },
+  en: {
+    title: 'RRR Gruppe · Space within Exzellent Gruppe',
+    desc: 'RRR Gruppe is the space venture of Exzellent Gruppe. Three programmes at the vision stage: Energy, Mars and Extraterrestrial.',
+    ledgerK: 'Where we stand',
+    ledgerH: 'What exists today. And what does not yet.',
+    ledgerP: 'Space runs on trust. So this site keeps a strict line between what exists and what we aim for.',
+    exists: 'Exists today',
+    notYet: 'Does not exist yet',
+    existsList: ['A vision for three programmes', 'A first outline of each programme', 'This website'],
+    notYetList: ['Missions or launches', 'Hardware, prototypes or patents', 'Partners, customers or funding', 'Research results'],
+    progK: 'Three programmes',
+    progH: 'Three questions, each with a place in the sky.',
+    later: 'Own website to follow',
+    more: 'More on the programme',
+    progs: [
+      { id: 'energy', name: 'Energy', place: 'The Sun', q: 'How do we power life in space, and on Earth along the way?', aim: 'We aim to look at space solar power, storage and nuclear options together: as one energy system for spaceflight and for Earth.' },
+      { id: 'mars', name: 'Mars', place: 'Mars', q: 'How do people get to Mars, and how could they live there?', aim: 'Our programme will study transport, habitat, food and a realistic timeline as one connected problem.' },
+      { id: 'extraterrestrial', name: 'Extra­terrestrial', place: 'Proxima Centauri b', q: 'Is there life beyond Earth, and how would we recognise it?', aim: 'We aim to make the search for life easier to follow and to take part in: exoplanets, signals and habitable zones, with open data.' },
+    ],
+    principlesK: 'How we work',
+    principles: [
+      ['A goal is a goal.', 'We write “we aim to” for as long as something is only a goal. What exists, we say exactly.'],
+      ['Every number has a source.', 'Scientific figures link to NASA, ESO and other public sources.'],
+      ['Real names only.', 'We name people and partners only once they exist and have agreed.'],
+    ],
+    contactK: 'Contact',
+    contactH: 'Working on the same questions?',
+    contactP: 'We welcome messages from researchers, students and anyone who is curious. We will reply as soon as we can.',
+  },
+}[lang];
+const subdomain = { energy: 'energy.rrrgruppe.de', mars: 'mars.rrrgruppe.de', extraterrestrial: 'extraterrestrial.rrrgruppe.de' } as const;
+---
+<Base title={C.title} description={C.desc} lang={lang} route="home">
+  <main id="main">
+    <Orrery lang={lang} />
+
+    <section class="section ledger" aria-labelledby="ledger-h">
+      <div class="wrap">
+        <p class="kicker mono"><b>01</b><span>{C.ledgerK}</span><span aria-hidden="true">PHASE 0</span></p>
+        <div class="ledger-grid">
+          <div class="ledger-intro" data-reveal>
+            <h2 id="ledger-h" class="h-xl">{C.ledgerH}</h2>
+            <p class="prose">{C.ledgerP}</p>
+          </div>
+          <div class="cols" data-reveal>
+            <div class="col">
+              <h3 class="mono col-h"><span class="sq is-on" aria-hidden="true"></span>{C.exists}</h3>
+              <ul>{C.existsList.map((x) => <li>{x}</li>)}</ul>
+            </div>
+            <div class="col is-not">
+              <h3 class="mono col-h"><span class="sq" aria-hidden="true"></span>{C.notYet}</h3>
+              <ul>{C.notYetList.map((x) => <li>{x}</li>)}</ul>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section progs" aria-labelledby="progs-h">
+      <div class="wrap">
+        <p class="kicker mono"><b>02</b><span>{C.progK}</span><span aria-hidden="true">3 / 3</span></p>
+        <h2 id="progs-h" class="h-xl progs-h" data-reveal>{C.progH}</h2>
+        <ol class="plist">
+          {C.progs.map((p, i) => (
+            <li class={`prow prow-${i + 1}`} data-reveal>
+              <div class="prow-num mono" aria-hidden="true">0{i + 1}</div>
+              <div class="prow-glyph"><Glyph kind={p.id as 'energy'} size={112} /></div>
+              <div class="prow-main">
+                <p class="mono muted">{p.place}</p>
+                <h3 class="prow-name">{p.name}</h3>
+                <p class="prow-q">{p.q}</p>
+              </div>
+              <div class="prow-side">
+                <p class="prose">{p.aim}</p>
+                <p class="mono muted sub">{subdomain[p.id as keyof typeof subdomain]} · {C.later}</p>
+                <a class="go" href={`${routes.programmes[lang]}#${p.id}`}>{C.more}<span class="sr-only">: {p.name}</span> <span class="arr" aria-hidden="true">→</span></a>
+              </div>
+            </li>
+          ))}
+        </ol>
+      </div>
+    </section>
+
+    <section class="section principles" aria-labelledby="pr-h">
+      <div class="wrap">
+        <p class="kicker mono"><b>03</b><span id="pr-h">{C.principlesK}</span><span></span></p>
+        <ol class="pr-list">
+          {C.principles.map(([h, p], i) => (
+            <li data-reveal><span class="mono accent">{String(i + 1).padStart(2, '0')}</span><h3>{h}</h3><p class="prose">{p}</p></li>
+          ))}
+        </ol>
+      </div>
+    </section>
+
+    <section class="section contact" aria-labelledby="contact-h">
+      <div class="wrap contact-grid">
+        <div class="contact-intro" data-reveal>
+          <p class="kicker mono"><b>04</b><span>{C.contactK}</span><span></span></p>
+          <h2 id="contact-h" class="h-xl">{C.contactH}</h2>
+          <p class="prose" style="margin-top: var(--s-4)">{C.contactP}</p>
+        </div>
+        <div class="contact-form"><ContactForm lang={lang} /></div>
+      </div>
+    </section>
+  </main>
+</Base>
+
+<style>
+  /* Ledger */
+  .ledger-grid { display: grid; grid-template-columns: repeat(12, 1fr); column-gap: var(--s-4); row-gap: var(--s-6); }
+  .ledger-intro { grid-column: 1 / span 5; display: grid; gap: var(--s-4); align-content: start; }
+  .cols { grid-column: 7 / -1; display: grid; grid-template-columns: 1fr 1fr; gap: var(--s-5); }
+  .col-h { display: flex; align-items: center; gap: var(--s-2); font-family: var(--font-mono); font-stretch: 100%; font-size: var(--t-xs); letter-spacing: .08em; padding-bottom: var(--s-3); border-bottom: 1px solid var(--brand-ink); margin-bottom: var(--s-2); }
+  .is-not .col-h { border-bottom-color: var(--brand-rule); color: var(--brand-muted); }
+  .sq { width: 10px; height: 10px; border: 1px solid var(--brand-muted); }
+  .sq.is-on { background: var(--brand-accent); border-color: var(--brand-accent); }
+  .col ul { list-style: none; margin: 0; padding: 0; }
+  .col li { padding-block: var(--s-3); border-bottom: 1px dashed var(--brand-rule); font-size: var(--t-md); line-height: 1.35; }
+  .is-not li { color: var(--brand-muted); text-decoration: line-through; text-decoration-color: color-mix(in srgb, var(--brand-muted) 45%, transparent); text-decoration-thickness: 1px; }
+
+  /* Programmes index: one row per programme, each offset differently so it reads as a sequence, not a card grid */
+  .progs-h { max-width: 20ch; margin-bottom: var(--s-7); }
+  .plist { list-style: none; margin: 0; padding: 0; }
+  .prow { display: grid; grid-template-columns: repeat(12, 1fr); column-gap: var(--s-4); row-gap: var(--s-4); padding-block: var(--s-6); border-top: 1px solid var(--brand-rule); align-items: start; }
+  .prow:last-child { border-bottom: 1px solid var(--brand-rule); }
+  .prow-num { grid-column: 1 / span 1; color: var(--brand-muted); padding-top: 6px; }
+  .prow-glyph { grid-column: 2 / span 2; }
+  .prow-main { grid-column: 4 / span 5; display: grid; gap: var(--s-2); }
+  .prow-side { grid-column: 9 / -1; display: grid; gap: var(--s-3); align-content: start; padding-top: var(--s-5); }
+  .prow-name { font-size: var(--t-2xl); line-height: 1; letter-spacing: -0.03em; hyphens: manual; }
+  .prow-2 .prow-name { color: var(--brand-accent); }
+  .prow-q { font-size: var(--t-md); line-height: 1.4; max-width: 34ch; margin-top: var(--s-2); }
+  .sub { text-transform: none; letter-spacing: 0.02em; }
+  .prow-3 .prow-name { font-size: clamp(2rem, 1.1rem + 3.4vw, 4.25rem); }
+  @media (min-width: 961px) {
+    .prow-2 .prow-main { grid-column: 2 / span 5; }
+    .prow-2 .prow-side { grid-column: 7 / span 4; }
+    .prow-2 .prow-glyph { grid-column: 11 / span 2; grid-row: 1; justify-self: end; }
+  }
+
+  /* Principles */
+  .pr-list { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--s-5); }
+  .pr-list li { display: grid; gap: var(--s-3); align-content: start; }
+  .pr-list h3 { font-size: var(--t-lg); }
+
+  /* Contact */
+  .contact-grid { display: grid; grid-template-columns: repeat(12, 1fr); column-gap: var(--s-4); row-gap: var(--s-6); }
+  .contact-intro { grid-column: 1 / span 5; }
+  .contact-form { grid-column: 7 / -1; }
+
+  @media (max-width: 960px) {
+    .ledger-intro, .cols { grid-column: 1 / -1; }
+    .prow-num { grid-column: 1 / span 2; }
+    .prow-glyph { grid-column: 10 / -1; grid-row: 1; justify-self: end; }
+    .prow-main, .prow-side { grid-column: 1 / -1; }
+    .prow-side { padding-top: 0; }
+    .pr-list { grid-template-columns: 1fr; }
+    .contact-intro, .contact-form { grid-column: 1 / -1; }
+  }
+  @media (max-width: 560px) {
+    .cols { grid-template-columns: 1fr; }
+    .prow-glyph :global(svg) { width: 72px; height: 72px; }
+  }
+</style>

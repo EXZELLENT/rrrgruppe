@@ -1,0 +1,69 @@
+{
+  "_note": "Public science only. Every value has a source. 'calc' marks values we derived ourselves from the cited figures.",
+  "targets": [
+    {
+      "id": "sun",
+      "code": "SOL",
+      "programme": "energy",
+      "subdomain": "energy.rrrgruppe.de",
+      "name": { "de": "Die Sonne", "en": "The Sun" },
+      "programmeName": { "de": "Energy", "en": "Energy" },
+      "question": {
+        "de": "Wie versorgen wir Leben im All mit Energie, und auf der Erde gleich mit?",
+        "en": "How do we power life in space, and on Earth along the way?"
+      },
+      "rows": [
+        { "label": { "de": "Leuchtkraft", "en": "Luminosity" }, "value": 3.828, "digits": 3, "unit": "× 10²⁶ W" },
+        { "label": { "de": "Einstrahlung bei 1 AE", "en": "Irradiance at 1 AU" }, "value": 1361, "digits": 0, "unit": "W/m²" },
+        { "label": { "de": "Licht bis zur Erde", "en": "Light to Earth" }, "value": 8.3, "digits": 1, "unit": "min", "calc": true }
+      ],
+      "sources": [
+        { "label": "NASA NSSDC, Sun Fact Sheet", "url": "https://nssdc.gsfc.nasa.gov/planetary/factsheet/sunfact.html" }
+      ]
+    },
+    {
+      "id": "mars",
+      "code": "MARS",
+      "programme": "mars",
+      "subdomain": "mars.rrrgruppe.de",
+      "name": { "de": "Mars", "en": "Mars" },
+      "programmeName": { "de": "Mars", "en": "Mars" },
+      "question": {
+        "de": "Wie kommen Menschen zum Mars, und wie könnten sie dort leben?",
+        "en": "How do people get to Mars, and how could they live there?"
+      },
+      "rows": [
+        { "label": { "de": "Mittlere Entfernung zur Sonne", "en": "Mean distance from the Sun" }, "value": 227.9, "digits": 1, "unit": { "de": "Mio. km", "en": "million km" } },
+        { "label": { "de": "Länge eines Marstags", "en": "Length of a Mars day" }, "value": 24.66, "digits": 2, "unit": "h" },
+        { "label": { "de": "Schwerkraft an der Oberfläche", "en": "Surface gravity" }, "value": 3.71, "digits": 2, "unit": "m/s²" },
+        { "label": { "de": "Funksignal Erde → Mars", "en": "Radio signal Earth → Mars" }, "text": { "de": "3–22 min", "en": "3–22 min" }, "calc": true }
+      ],
+      "sources": [
+        { "label": "NASA NSSDC, Mars Fact Sheet", "url": "https://nssdc.gsfc.nasa.gov/planetary/factsheet/marsfact.html" }
+      ]
+    },
+    {
+      "id": "proxima",
+      "code": "PROXIMA b",
+      "programme": "extraterrestrial",
+      "subdomain": "extraterrestrial.rrrgruppe.de",
+      "name": { "de": "Proxima Centauri b", "en": "Proxima Centauri b" },
+      "programmeName": { "de": "Extraterrestrial", "en": "Extraterrestrial" },
+      "question": {
+        "de": "Gibt es Leben außerhalb der Erde, und wie würden wir es erkennen?",
+        "en": "Is there life beyond Earth, and how would we recognise it?"
+      },
+      "rows": [
+        { "label": { "de": "Entfernung von der Sonne", "en": "Distance from the Sun" }, "value": 4.24, "digits": 2, "unit": { "de": "Lichtjahre", "en": "light years" } },
+        { "label": { "de": "Umlaufzeit um ihren Stern", "en": "Orbit around its star" }, "value": 11.2, "digits": 1, "unit": { "de": "Tage", "en": "days" } },
+        { "label": { "de": "Abstand zu ihrem Stern", "en": "Distance from its star" }, "value": 0.05, "digits": 2, "unit": { "de": "AE", "en": "AU" } },
+        { "label": { "de": "Bestätigte Exoplaneten (alle)", "en": "Confirmed exoplanets (all)" }, "text": { "de": "über 6.000", "en": "over 6,000" } }
+      ],
+      "sources": [
+        { "label": "ESO, eso1629 (2016)", "url": "https://www.eso.org/public/news/eso1629/" },
+        { "label": "NASA Exoplanet Archive", "url": "https://exoplanetarchive.ipac.caltech.edu/" },
+        { "label": "NASA Science, Exoplanets", "url": "https://science.nasa.gov/exoplanets/" }
+      ]
+    }
+  ]
+}

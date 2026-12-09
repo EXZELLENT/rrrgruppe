@@ -4,10 +4,15 @@ import '@fontsource-variable/archivo/wdth.css';
 import '@fontsource/dm-mono';
 import '../family/family.css';
 import '../family/rrr.css';
+import '../styles/site.css';
 import footer from '../family/footer.json';
-interface Props { title: string; description?: string; lang?: 'de' | 'en' }
-const { title, description = '', lang = 'de' } = Astro.props;
+import SiteHeader from '../components/SiteHeader.astro';
+import { routes, ui, type RouteKey } from '../i18n';
+interface Props { title: string; description?: string; lang?: 'de' | 'en'; route?: RouteKey }
+const { title, description = '', lang = 'de', route = 'home' } = Astro.props;
 const f = footer[lang];
+const site = Astro.site ?? new URL('https://rrrgruppe.de');
+const favicon = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><rect width="32" height="32" fill="#07080B"/><circle cx="16" cy="16" r="11" fill="none" stroke="#4A5163"/><circle cx="16" cy="16" r="4" fill="#E9ECF2"/><circle cx="24.5" cy="9" r="2.6" fill="#E4572E"/></svg>';
 ---
 <!doctype html>
 <html lang={lang}>
@@ -16,8 +21,18 @@ const f = footer[lang];
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{title}</title>
     <meta name="description" content={description} />
+    <meta name="theme-color" content="#07080B" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:locale" content={lang === 'de' ? 'de_DE' : 'en_GB'} />
+    <link rel="alternate" hreflang="de" href={new URL(routes[route].de, site).href} />
+    <link rel="alternate" hreflang="en" href={new URL(routes[route].en, site).href} />
+    <link rel="icon" href={`data:image/svg+xml,${encodeURIComponent(favicon)}`} />
+    <script is:inline>document.documentElement.classList.add('js');</script>
   </head>
   <body>
+    <a class="skip" href="#main">{ui[lang].skip}</a>
+    <SiteHeader lang={lang} route={route} />
     <slot />
     <footer class="wrap family-footer">
       <p>{f.partOf}</p>
@@ -29,6 +44,17 @@ const f = footer[lang];
         <a href="https://exzellentgruppe.de/datenschutz">{f.privacy}</a>
       </nav>
     </footer>
+    <script>
+      // Fade blocks in as they enter the viewport. Under reduced motion the CSS never hides them.
+      const els = document.querySelectorAll('[data-reveal]');
+      if ('IntersectionObserver' in window) {
+        document.documentElement.classList.add('reveal');
+        const io = new IntersectionObserver((entries) => {
+          for (const e of entries) if (e.isIntersecting) { e.target.classList.add('is-in'); io.unobserve(e.target); }
+        }, { rootMargin: '0px 0px -8% 0px' });
+        els.forEach((el) => io.observe(el));
+      } else els.forEach((el) => el.classList.add('is-in'));
+    </script>
   </body>
 </html>
 <style>

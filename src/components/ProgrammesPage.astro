@@ -1,0 +1,252 @@
+---
+import Base from '../layouts/Base.astro';
+import Glyph from './Glyph.astro';
+import IrradianceChart from './IrradianceChart.astro';
+import TransferDiagram from './TransferDiagram.astro';
+import LightScale from './LightScale.astro';
+import { routes, type Lang } from '../i18n';
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const de = lang === 'de';
+
+const C = de ? {
+  title: 'Programme · RRR Gruppe',
+  desc: 'Die drei Programme der RRR Gruppe: Energy, Mars und Extraterrestrial. Was wir anstreben, was es heute gibt, und die Wissenschaft, von der wir ausgehen.',
+  k: 'Programme',
+  h1: ['Drei Programme.', 'Eine Frage je Programm.'],
+  lede: 'Jedes Programm beginnt mit einer Frage, auf die es heute noch keine fertige Antwort gibt. Hier steht, was wir anstreben, was es bereits gibt und von welcher öffentlichen Wissenschaft wir ausgehen.',
+  index: 'Inhalt',
+  phasesK: 'Wie ein Programm reifen soll',
+  phasesNote: 'Ein Modell ohne Termine. Markiert ist nur, wo wir wirklich stehen.',
+  phases: [['0', 'Vision', 'Fragen und Ziele aufschreiben'], ['1', 'Studien', 'Stand der Forschung prüfen, offene Fragen benennen'], ['2', 'Partner', 'Mit Forschung und Industrie zusammenarbeiten'], ['3', 'Projekte', 'Konkrete Vorhaben mit eigenem Budget']],
+  here: 'Wir sind hier',
+  q: 'Leitfrage',
+  aims: 'Was wir anstreben',
+  today: 'Was es heute gibt',
+  science: 'Wovon wir ausgehen',
+  target: 'Ort im Sonnensystem',
+  site: 'Eigene Website',
+  siteLater: 'folgt',
+  todayText: 'Eine erste Gliederung dieses Programms. Keine Projekte, keine Partner, keine Finanzierung, keine Ergebnisse.',
+  back: 'Zurück zum Sonnensystem',
+} : {
+  title: 'Programmes · RRR Gruppe',
+  desc: 'The three programmes of RRR Gruppe: Energy, Mars and Extraterrestrial. What we aim for, what exists today, and the science we start from.',
+  k: 'Programmes',
+  h1: ['Three programmes.', 'One question each.'],
+  lede: 'Each programme starts from a question that has no finished answer yet. Here is what we aim for, what already exists and which public science we start from.',
+  index: 'Contents',
+  phasesK: 'How a programme should mature',
+  phasesNote: 'A model without dates. Only the stage we are really at is marked.',
+  phases: [['0', 'Vision', 'Write down the questions and goals'], ['1', 'Studies', 'Review the research, name the open questions'], ['2', 'Partners', 'Work with research and industry'], ['3', 'Projects', 'Concrete work with its own budget']],
+  here: 'We are here',
+  q: 'Guiding question',
+  aims: 'What we aim for',
+  today: 'What exists today',
+  science: 'What we start from',
+  target: 'Place in the solar system',
+  site: 'Own website',
+  siteLater: 'to follow',
+  todayText: 'A first outline of this programme. No projects, no partners, no funding, no results.',
+  back: 'Back to the solar system',
+};
+
+const programmes = [
+  {
+    id: 'energy', name: 'Energy', sub: 'energy.rrrgruppe.de', target: de ? 'Die Sonne' : 'The Sun',
+    q: de ? 'Wie versorgen wir Leben im All mit Energie, und auf der Erde gleich mit?' : 'How do we power life in space, and on Earth along the way?',
+    intro: de
+      ? 'Alles, was im All arbeitet, braucht Strom. Je weiter weg von der Sonne, desto weniger Licht kommt an: Die Einstrahlung fällt mit dem Quadrat der Entfernung. Daraus folgt die Grundfrage dieses Programms.'
+      : 'Everything that works in space needs power. The further from the Sun, the less light arrives: irradiance falls with the square of the distance. That is where this programme starts.',
+    aims: de
+      ? [['Solarenergie im All', 'Verstehen, was Solarkraftwerke im Orbit leisten könnten, ohne Nacht und ohne Atmosphäre dazwischen.'], ['Speicher', 'Untersuchen, wie Energie über lange Dunkelphasen gespeichert werden kann, etwa in einer Marsnacht oder im Schatten eines Planeten.'], ['Nukleare Optionen', 'Den öffentlichen Stand zu nuklearen Energiequellen für die Raumfahrt sachlich aufbereiten.'], ['Nutzen für die Erde', 'Fragen, welche dieser Technologien auch auf der Erde helfen können.']]
+      : [['Space solar power', 'Understand what solar power stations in orbit could deliver, with no night and no atmosphere in the way.'], ['Storage', 'Study how energy can be stored through long dark periods, such as a Mars night or a planet’s shadow.'], ['Nuclear options', 'Lay out the public state of nuclear power sources for spaceflight, plainly and with sources.'], ['Benefit on Earth', 'Ask which of these technologies can help on Earth too.']],
+  },
+  {
+    id: 'mars', name: 'Mars', sub: 'mars.rrrgruppe.de', target: 'Mars',
+    q: de ? 'Wie kommen Menschen zum Mars, und wie könnten sie dort leben?' : 'How do people get to Mars, and how could they live there?',
+    intro: de
+      ? 'Erde und Mars stehen nur etwa alle 26 Monate günstig zueinander. Selbst auf der sparsamsten Bahn dauert die Reise Monate. Jede Antwort auf die Frage nach dem Leben auf dem Mars beginnt mit dieser Bahnmechanik.'
+      : 'Earth and Mars line up well only about every 26 months. Even on the most economical path the trip takes months. Every answer about living on Mars starts with this orbital mechanics.',
+    aims: de
+      ? [['Transport', 'Die Wege zum Mars vergleichen: Bahnen, Reisezeiten, Startfenster.'], ['Habitat', 'Untersuchen, was ein Lebensraum bei 0,38 g, dünner Atmosphäre und Strahlung leisten muss.'], ['Nahrung', 'Den Stand der Forschung zu Anbau und Versorgung fern der Erde zusammentragen.'], ['Zeitplan', 'Einen ehrlichen Zeitplan entwickeln, der sagt, was wovon abhängt.']]
+      : [['Transport', 'Compare the routes to Mars: trajectories, travel times, launch windows.'], ['Habitat', 'Study what a living space must handle at 0.38 g, with a thin atmosphere and radiation.'], ['Food', 'Gather the research on growing and supplying food far from Earth.'], ['Timeline', 'Build an honest timeline that says what depends on what.']],
+  },
+  {
+    id: 'extraterrestrial', name: 'Extraterrestrial', sub: 'extraterrestrial.rrrgruppe.de', target: 'Proxima Centauri b',
+    q: de ? 'Gibt es Leben außerhalb der Erde, und wie würden wir es erkennen?' : 'Is there life beyond Earth, and how would we recognise it?',
+    intro: de
+      ? 'Der nächste bekannte Exoplanet, Proxima Centauri b, umkreist seinen Stern in der habitablen Zone. Sein Licht ist über vier Jahre zu uns unterwegs. Die Suche nach Leben ist vor allem eine Suche in Daten, die aus großer Ferne kommen.'
+      : 'The nearest known exoplanet, Proxima Centauri b, orbits its star in the habitable zone. Its light takes more than four years to reach us. The search for life is above all a search through data that comes from very far away.',
+    aims: de
+      ? [['Exoplaneten', 'Öffentliche Daten, etwa aus dem NASA Exoplanet Archive, verständlich zeigen.'], ['Signale', 'Erklären, wie nach Biosignaturen und technischen Signalen gesucht wird, und was als Beleg gelten würde.'], ['Habitable Zonen', 'Zeigen, was „bewohnbar“ in der Astronomie bedeutet und was nicht.']]
+      : [['Exoplanets', 'Show public data, for example from the NASA Exoplanet Archive, in a way people can follow.'], ['Signals', 'Explain how the search for biosignatures and technosignatures works, and what would count as evidence.'], ['Habitable zones', 'Show what “habitable” means in astronomy, and what it does not.']],
+  },
+];
+---
+<Base title={C.title} description={C.desc} lang={lang} route="programmes">
+  <main id="main">
+    <header class="phead wrap">
+      <p class="kicker mono"><b>RRR</b><span>{C.k}</span><span aria-hidden="true">PHASE 0</span></p>
+      <div class="phead-grid">
+        <h1 class="ptitle">{C.h1[0]}<br /><span class="muted">{C.h1[1]}</span></h1>
+        <div class="phead-side">
+          <p class="lede">{C.lede}</p>
+          <nav aria-label={C.index} class="toc">
+            <ol>
+              {programmes.map((p, i) => (
+                <li><a href={`#${p.id}`}><span class="mono muted">0{i + 1}</span> <span>{p.name}</span> <span class="mono muted">{p.target}</span></a></li>
+              ))}
+            </ol>
+          </nav>
+        </div>
+      </div>
+
+      <div class="phases" data-reveal>
+        <p class="mono muted phases-k">{C.phasesK}</p>
+        <ol>
+          {C.phases.map(([n, h, d], i) => (
+            <li class={i === 0 ? 'is-now' : ''} aria-current={i === 0 ? 'step' : undefined}>
+              <span class="mono ph-n">{n}</span>
+              <span class="ph-h">{h}</span>
+              <span class="ph-d">{d}</span>
+              {i === 0 && <span class="mono accent ph-here">{C.here}</span>}
+            </li>
+          ))}
+        </ol>
+        <p class="mono muted phases-note">{C.phasesNote}</p>
+      </div>
+    </header>
+
+    {programmes.map((p, i) => (
+      <section id={p.id} class={`chapter ch-${p.id}`} aria-labelledby={`${p.id}-h`}>
+        <div class="wrap">
+          <div class="ch-head">
+            <span class="ch-num" aria-hidden="true">0{i + 1}</span>
+            <div class="ch-title">
+              <p class="mono muted">{C.target}: {p.target}</p>
+              <h2 id={`${p.id}-h`}>{p.name}</h2>
+            </div>
+            <div class="ch-glyph"><Glyph kind={p.id as 'energy'} size={132} /></div>
+          </div>
+
+          <div class="ch-body">
+            <div class="ch-q" data-reveal>
+              <p class="mono accent">{C.q}</p>
+              <p class="q">{p.q}</p>
+              <p class="prose">{p.intro}</p>
+            </div>
+
+            <div class="ch-fig reticle" data-reveal>
+              <p class="mono muted fig-k">{C.science}</p>
+              {p.id === 'energy' && <IrradianceChart lang={lang} />}
+              {p.id === 'mars' && <TransferDiagram lang={lang} />}
+              {p.id === 'extraterrestrial' && <LightScale lang={lang} />}
+            </div>
+
+            <div class="ch-aims" data-reveal>
+              <h3 class="mono muted blk-h">{C.aims}</h3>
+              <dl>
+                {p.aims.map(([h, d]) => <div><dt>{h}</dt><dd>{d}</dd></div>)}
+              </dl>
+            </div>
+
+            <aside class="ch-status" data-reveal aria-label={`${C.today}: ${p.name}`}>
+              <h3 class="mono muted blk-h"><span class="sq" aria-hidden="true"></span>{C.today}</h3>
+              <p>{C.todayText}</p>
+              <p class="mono muted site">{C.site}: <span class="ink">{p.sub}</span> · {C.siteLater}</p>
+            </aside>
+          </div>
+        </div>
+      </section>
+    ))}
+
+    <div class="wrap backlink">
+      <a class="go" href={routes.home[lang]}><span class="arr" aria-hidden="true">←</span> {C.back}</a>
+    </div>
+  </main>
+</Base>
+
+<style>
+  .phead { padding-top: var(--s-8); padding-bottom: var(--s-7); }
+  .phead .kicker { margin-bottom: var(--s-6); }
+  .phead-grid { display: grid; grid-template-columns: repeat(12, 1fr); column-gap: var(--s-4); row-gap: var(--s-6); align-items: end; }
+  .ptitle { grid-column: 1 / span 7; font-size: clamp(2.4rem, 1.2rem + 4.4vw, 5.25rem); line-height: 1; letter-spacing: -0.03em; font-weight: 800; }
+  .phead-side { grid-column: 9 / -1; display: grid; gap: var(--s-5); }
+  .lede { font-size: var(--t-base); color: #C4CAD6; max-width: none; }
+  .toc ol { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--brand-rule); }
+  .toc a { display: grid; grid-template-columns: 3ch 1fr auto; gap: var(--s-2); align-items: baseline; padding-block: var(--s-2); border-bottom: 1px solid var(--brand-rule); text-decoration: none; min-height: 44px; align-content: center; }
+  .toc a:hover span:nth-child(2) { color: var(--brand-accent); }
+  @media (max-width: 560px) { .toc a { grid-template-columns: 3ch 1fr; } .toc a span:nth-child(3) { display: none; } }
+  .toc a span:nth-child(2) { font-family: var(--brand-display); font-stretch: 125%; font-weight: 700; }
+
+  .phases { margin-top: var(--s-8); }
+  .phases ol { list-style: none; margin: var(--s-3) 0; padding: 0; display: grid; grid-template-columns: repeat(4, 1fr); border-top: 1px solid var(--brand-rule); }
+  .phases li { position: relative; display: grid; gap: 4px; padding: var(--s-4) var(--s-3) var(--s-3) 0; color: var(--brand-muted); }
+  .phases li::before { content: ""; position: absolute; top: -5px; left: 0; width: 9px; height: 9px; background: var(--brand-bg); border: 1px solid var(--brand-faint); transform: rotate(45deg); }
+  .phases li.is-now { color: var(--brand-ink); }
+  .phases li.is-now::before { background: var(--brand-accent); border-color: var(--brand-accent); }
+  .phases li.is-now::after { content: ""; position: absolute; top: -1px; left: 0; height: 1px; width: 100%; background: var(--brand-accent); }
+  .ph-h { font-family: var(--brand-display); font-stretch: 125%; font-weight: 700; font-size: var(--t-md); }
+  .ph-d { font-size: var(--t-sm); }
+  .ph-here { margin-top: var(--s-2); }
+  .phases-note { text-transform: none; letter-spacing: .02em; }
+
+  .chapter { border-top: 1px solid var(--brand-rule); padding-block: var(--s-8); scroll-margin-top: var(--header-h); }
+  .ch-head { display: grid; grid-template-columns: repeat(12, 1fr); column-gap: var(--s-4); align-items: end; margin-bottom: var(--s-7); }
+  .ch-num { grid-column: 1 / span 2; font-family: var(--font-mono); font-size: clamp(3rem, 2rem + 4vw, 6rem); line-height: .8; color: transparent; -webkit-text-stroke: 1px var(--brand-faint); }
+  .ch-title { grid-column: 3 / span 8; display: grid; gap: var(--s-2); }
+  .ch-title h2 { font-size: var(--t-2xl); line-height: 1; letter-spacing: -0.03em; overflow-wrap: anywhere; }
+  .ch-mars .ch-title h2 { color: var(--brand-accent); }
+  .ch-extraterrestrial .ch-title h2 { font-size: clamp(2rem, 1rem + 4vw, 5rem); }
+  .ch-glyph { grid-column: 11 / -1; justify-self: end; }
+
+  .ch-body { display: grid; grid-template-columns: repeat(12, 1fr); column-gap: var(--s-4); row-gap: var(--s-7); }
+  .ch-q { grid-column: 1 / span 5; display: grid; gap: var(--s-4); align-content: start; }
+  .q { font-family: var(--brand-display); font-stretch: 112%; font-weight: 600; font-size: var(--t-lg); line-height: 1.2; }
+  .ch-fig { grid-column: 7 / -1; padding: var(--s-5); border: 1px solid var(--brand-rule); background: #0A0C10; }
+  .fig-k { margin-bottom: var(--s-4); }
+  .ch-aims { grid-column: 1 / span 7; }
+  .ch-status { grid-column: 9 / -1; align-self: start; border-top: 1px solid var(--brand-accent); padding-top: var(--s-4); display: grid; gap: var(--s-3); }
+  .blk-h { display: flex; align-items: center; gap: var(--s-2); font-family: var(--font-mono); font-stretch: 100%; font-weight: 400; margin-bottom: var(--s-3); }
+  .sq { width: 10px; height: 10px; background: var(--brand-accent); }
+  .ch-aims dl { margin: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 0 var(--s-5); }
+  .ch-aims dl div { padding-block: var(--s-3); border-top: 1px solid var(--brand-rule); }
+  .ch-aims dt { font-weight: 600; margin-bottom: 4px; }
+  .ch-aims dd { margin: 0; color: #C4CAD6; font-size: var(--t-sm); line-height: 1.55; }
+  .site { text-transform: none; letter-spacing: .02em; }
+  .ink { color: var(--brand-ink); }
+
+  /* Mirror the middle chapter so the three read as a sequence, not a template */
+  @media (min-width: 961px) {
+    .ch-mars .ch-q { grid-column: 8 / -1; grid-row: 1; }
+    .ch-mars .ch-fig { grid-column: 1 / span 6; grid-row: 1; }
+    .ch-mars .ch-aims { grid-column: 6 / -1; grid-row: 2; }
+    .ch-mars .ch-status { grid-column: 1 / span 4; grid-row: 2; }
+    .ch-extraterrestrial .ch-q { grid-column: 1 / span 6; }
+    .ch-extraterrestrial .ch-fig { grid-column: 1 / -1; grid-row: 2; }
+    .ch-extraterrestrial .ch-aims { grid-column: 1 / span 7; grid-row: 3; }
+    .ch-extraterrestrial .ch-status { grid-column: 9 / -1; grid-row: 1; align-self: end; }
+  }
+
+  .backlink { padding-block: var(--s-6) var(--s-8); }
+
+  @media (max-width: 960px) {
+    .ptitle, .phead-side { grid-column: 1 / -1; }
+    .phases ol { grid-template-columns: 1fr 1fr; row-gap: var(--s-3); }
+    .ch-num { grid-column: 1 / span 3; }
+    .ch-title { grid-column: 1 / -1; grid-row: 2; margin-top: var(--s-3); }
+    .ch-glyph { grid-column: 8 / -1; grid-row: 1; }
+    .ch-q, .ch-fig, .ch-aims, .ch-status { grid-column: 1 / -1; }
+  }
+  @media (max-width: 560px) {
+    .chapter { padding-block: var(--s-7); }
+    .ch-fig { padding: var(--s-3); }
+    .ch-aims dl { grid-template-columns: 1fr; }
+    .ch-glyph :global(svg) { width: 88px; height: 88px; }
+    .phases ol { grid-template-columns: 1fr; }
+    .phases li { padding-left: var(--s-4); }
+    .phases li::before { top: calc(var(--s-4) + 6px); }
+    .phases li.is-now::after { display: none; }
+  }
+</style>

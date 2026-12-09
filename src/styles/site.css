@@ -1,0 +1,70 @@
+/* RRR Gruppe site layer. Sits on top of family.css + rrr.css; uses their tokens, adds no new spacing or grid. */
+
+/* The @fontsource-variable packages register "Archivo Variable" and "Hanken Grotesk Variable".
+   The family tokens name the static families, so we list the variable names first (static names stay as fallback). */
+:root {
+  --brand-display: "Archivo Variable", "Archivo", system-ui, sans-serif;
+  --font-text: "Hanken Grotesk Variable", "Hanken Grotesk", system-ui, sans-serif;
+  --brand-faint: #4A5163;       /* decorative only (ticks, rules), never text */
+  --header-h: 64px;
+}
+
+html { scroll-behavior: smooth; }
+body { font-feature-settings: "ss01"; text-rendering: optimizeLegibility; overflow-x: clip; }
+h1, h2, h3 { font-stretch: 125%; letter-spacing: -0.015em; margin: 0; text-wrap: balance; }
+p { margin: 0; text-wrap: pretty; }
+img, svg { display: block; max-width: 100%; }
+::selection { background: var(--brand-accent); color: var(--brand-on-accent); }
+
+.skip { position: absolute; left: var(--s-3); top: -100px; z-index: 100; background: var(--brand-ink); color: var(--brand-bg);
+  padding: var(--s-2) var(--s-3); font-family: var(--font-mono); font-size: var(--t-sm); }
+.skip:focus { top: var(--s-3); }
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+
+/* Data voice: DM Mono, uppercase, tracked */
+.mono { font-family: var(--font-mono); font-size: var(--t-xs); letter-spacing: 0.08em; text-transform: uppercase; font-weight: 400; }
+.muted { color: var(--brand-muted); }
+.accent { color: var(--brand-accent); }
+
+/* Section rhythm */
+.section { padding-block: var(--s-8); position: relative; }
+.section + .section { border-top: 1px solid var(--brand-rule); }
+@media (max-width: 640px) { .section { padding-block: var(--s-7); } }
+
+/* Section heading row: index number + label sit on a hairline, heading below */
+.kicker { display: flex; align-items: baseline; gap: var(--s-3); padding-bottom: var(--s-3); margin-bottom: var(--s-6);
+  border-bottom: 1px solid var(--brand-rule); color: var(--brand-muted); }
+.kicker b { color: var(--brand-accent); font-weight: 400; }
+.kicker span:last-child { margin-left: auto; }
+
+.h-xl { font-size: var(--t-xl); }
+.h-2xl { font-size: var(--t-2xl); line-height: 1; }
+.lede { font-size: var(--t-md); line-height: 1.5; color: var(--brand-ink); max-width: 38ch; }
+.prose { max-width: 62ch; color: #C4CAD6; }
+.prose p + p { margin-top: var(--s-3); }
+
+/* Registration marks: four corner ticks, like a target reticle */
+.reticle { position: relative; }
+.reticle::before, .reticle::after { content: ""; position: absolute; width: 12px; height: 12px; pointer-events: none;
+  border-color: var(--brand-faint); border-style: solid; }
+.reticle::before { top: 0; left: 0; border-width: 1px 0 0 1px; }
+.reticle::after { bottom: 0; right: 0; border-width: 0 1px 1px 0; }
+
+/* Links that act as calls to action */
+.go { display: inline-flex; align-items: center; gap: var(--s-2); font-family: var(--font-mono); font-size: var(--t-sm);
+  letter-spacing: 0.06em; text-transform: uppercase; text-decoration: none; padding-block: var(--s-2);
+  border-bottom: 1px solid var(--brand-accent); }
+.go:hover { color: var(--brand-accent); }
+.go .arr { transition: transform var(--dur-fast) var(--ease-out); }
+.go:hover .arr { transform: translateX(4px); }
+
+/* Source citations */
+.src { font-family: var(--font-mono); font-size: var(--t-xs); color: var(--brand-muted); letter-spacing: 0.02em; }
+.src a { color: var(--brand-muted); }
+.src a:hover { color: var(--brand-ink); }
+
+/* Reveal on scroll (only when motion is allowed and JS is running) */
+@media (prefers-reduced-motion: no-preference) {
+  .reveal [data-reveal] { opacity: 0; transform: translateY(16px); transition: opacity 900ms var(--ease-out), transform 900ms var(--ease-out); }
+  .reveal [data-reveal].is-in { opacity: 1; transform: none; }
+}

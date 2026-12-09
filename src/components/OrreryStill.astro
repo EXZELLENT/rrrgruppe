@@ -1,0 +1,101 @@
+---
+// Still image of the solar system: shown for reduced motion, without WebGL, and while the 3D scene loads.
+// Same layout logic as the 3D scene (compressed orbits, not to scale).
+import type { Lang } from '../i18n';
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+
+const W = 1600, H = 900, cx = 900, cy = 520, k = 13, tilt = 0.34;
+const planets = [
+  { id: 'mercury', r: 6, a: 40, size: 4, fill: '#8A93A6' },
+  { id: 'venus', r: 9, a: 205, size: 7, fill: '#C9C2B4' },
+  { id: 'earth', r: 12.5, a: 125, size: 7.5, fill: '#9DB4D0' },
+  { id: 'mars', r: 16.5, a: 335, size: 6.5, fill: '#E4572E' },
+  { id: 'jupiter', r: 30, a: 300, size: 17, fill: '#B9A48C' },
+  { id: 'saturn', r: 38, a: 18, size: 14, fill: '#CDBF9F' },
+  { id: 'uranus', r: 45, a: 148, size: 9, fill: '#9FC3C8' },
+  { id: 'neptune', r: 51, a: 290, size: 9, fill: '#7F95C4' },
+].map((p) => {
+  const rad = (p.a * Math.PI) / 180;
+  return { ...p, x: cx + p.r * k * Math.cos(rad), y: cy + p.r * k * tilt * Math.sin(rad) };
+});
+const pos = Object.fromEntries(planets.map((p) => [p.id, p]));
+
+// Deterministic star field
+let seed = 7;
+const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+const stars = Array.from({ length: 220 }, () => ({ x: rnd() * W, y: rnd() * H, r: rnd() * rnd() * 1.6 + 0.3, o: 0.25 + rnd() * 0.6 }));
+
+// Asteroid belt dots
+const belt = Array.from({ length: 260 }, () => {
+  const a = rnd() * Math.PI * 2, r = (20 + rnd() * 3.2) * k;
+  return { x: cx + r * Math.cos(a), y: cy + r * tilt * Math.sin(a), o: 0.15 + rnd() * 0.3 };
+});
+
+const px = { x: 1390, y: 130 }; // Proxima system, far away (not to scale)
+const L = lang === 'de'
+  ? { sun: 'Sonne · Energy', mars: 'Mars', earth: 'Erde', prox: 'Proxima b · Extraterrestrial', note: 'Schema, nicht maßstäblich', dist: '4,24 Lj', title: 'Schematische Darstellung des Sonnensystems mit den drei Programmen: Sonne (Energy), Mars (Mars) und dem Exoplaneten Proxima Centauri b (Extraterrestrial).' }
+  : { sun: 'Sun · Energy', mars: 'Mars', earth: 'Earth', prox: 'Proxima b · Extraterrestrial', note: 'Schematic, not to scale', dist: '4.24 ly', title: 'Schematic view of the solar system with the three programmes: the Sun (Energy), Mars (Mars) and the exoplanet Proxima Centauri b (Extraterrestrial).' };
+---
+<svg class="still" viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="xMidYMid slice" role="img" aria-label={L.title}>
+  <defs>
+    <radialGradient id="sunGlow">
+      <stop offset="0" stop-color="#FFF4E0" stop-opacity=".9" />
+      <stop offset=".18" stop-color="#FFD9A0" stop-opacity=".45" />
+      <stop offset=".5" stop-color="#E4572E" stop-opacity=".08" />
+      <stop offset="1" stop-color="#E4572E" stop-opacity="0" />
+    </radialGradient>
+    <radialGradient id="proxGlow">
+      <stop offset="0" stop-color="#FFB089" stop-opacity=".8" />
+      <stop offset="1" stop-color="#E4572E" stop-opacity="0" />
+    </radialGradient>
+    <radialGradient id="shade" cx=".35" cy=".35" r=".75">
+      <stop offset="0" stop-color="#fff" stop-opacity=".0" />
+      <stop offset="1" stop-color="#000" stop-opacity=".65" />
+    </radialGradient>
+  </defs>
+  <rect width={W} height={H} fill="#07080B" />
+  <g aria-hidden="true">
+    {stars.map((s) => <circle cx={s.x.toFixed(1)} cy={s.y.toFixed(1)} r={s.r.toFixed(2)} fill="#E9ECF2" opacity={s.o.toFixed(2)} />)}
+  </g>
+  <g fill="none" stroke="#2A303C" stroke-width="1" aria-hidden="true">
+    {planets.map((p) => (
+      <ellipse cx={cx} cy={cy} rx={p.r * k} ry={p.r * k * tilt} stroke={p.id === 'mars' ? '#E4572E' : undefined} stroke-opacity={p.id === 'mars' ? 0.55 : 1} />
+    ))}
+  </g>
+  <g aria-hidden="true">{belt.map((b) => <circle cx={b.x.toFixed(1)} cy={b.y.toFixed(1)} r="0.9" fill="#8A93A6" opacity={b.o.toFixed(2)} />)}</g>
+
+  <line x1={cx} y1={cy} x2={px.x} y2={px.y} stroke="#4A5163" stroke-dasharray="2 8" aria-hidden="true" />
+
+  <circle cx={cx} cy={cy} r="140" fill="url(#sunGlow)" aria-hidden="true" />
+  <circle cx={cx} cy={cy} r="26" fill="#FFF1D6" aria-hidden="true" />
+
+  <g aria-hidden="true">
+    {planets.map((p) => (
+      <g>
+        {p.id === 'saturn' && <ellipse cx={p.x} cy={p.y} rx={p.size * 2.2} ry={p.size * 0.55} fill="none" stroke="#CDBF9F" stroke-opacity=".6" stroke-width="2" />}
+        <circle cx={p.x} cy={p.y} r={p.size} fill={p.fill} />
+        <circle cx={p.x} cy={p.y} r={p.size} fill="url(#shade)" />
+      </g>
+    ))}
+  </g>
+
+  <g aria-hidden="true">
+    <circle cx={px.x} cy={px.y} r="34" fill="url(#proxGlow)" />
+    <circle cx={px.x} cy={px.y} r="6" fill="#FFB089" />
+    <ellipse cx={px.x} cy={px.y} rx="34" ry="12" fill="none" stroke="#4A5163" />
+    <circle cx={px.x + 30} cy={px.y + 6} r="4.5" fill="#B8C3D6" />
+  </g>
+
+  <g class="still-labels" font-family="DM Mono, ui-monospace, monospace" font-size="17" letter-spacing="1.5" fill="#E9ECF2" aria-hidden="true">
+    <g data-still="sun"><line x1={cx + 30} y1={cy - 30} x2={cx + 80} y2={cy - 80} stroke="#8A93A6" /><text x={cx + 88} y={cy - 84}>{L.sun.toUpperCase()}</text></g>
+    <g data-still="mars"><line x1={pos.mars.x + 8} y1={pos.mars.y + 8} x2={pos.mars.x + 46} y2={pos.mars.y + 46} stroke="#E4572E" /><text x={pos.mars.x + 52} y={pos.mars.y + 62} fill="#E4572E">{L.mars.toUpperCase()}</text></g>
+    <g data-still="earth"><text x={pos.earth.x + 14} y={pos.earth.y + 26} fill="#8A93A6">{L.earth.toUpperCase()}</text></g>
+    <g data-still="proxima"><line x1={px.x - 30} y1={px.y + 10} x2={px.x - 66} y2={px.y + 46} stroke="#8A93A6" /><text x={px.x - 72} y={px.y + 62} text-anchor="end">{L.prox.toUpperCase()}</text></g>
+    <text x={(cx + px.x) / 2 + 16} y={(cy + px.y) / 2 + 22} fill="#8A93A6">{L.dist}</text>
+  </g>
+</svg>
+
+<style>
+  .still { width: 100%; height: 100%; }
+</style>

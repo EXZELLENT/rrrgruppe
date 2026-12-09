@@ -1,0 +1,66 @@
+---
+// Earth → Mars Hohmann transfer, drawn to scale (orbit radii 1 AU and 1.524 AU, circular approximation).
+import { fmt, type Lang } from '../i18n';
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const r1 = 1.0, r2 = 1.524;
+const a = (r1 + r2) / 2;
+const days = (Math.pow(a, 1.5) * 365.25) / 2; // half an orbit of the transfer ellipse (Kepler's third law)
+const S = 150; // px per AU
+const cx = 250, cy = 250;
+const b = Math.sqrt(r1 * r2);
+// transfer ellipse: Sun at one focus, perihelion at Earth (right), aphelion at Mars (left)
+const ex = cx - (a - r1) * S; // ellipse centre x
+const T = lang === 'de'
+  ? { title: 'Hohmann-Transfer von der Erde zum Mars, maßstäblich', earth: 'Erde · Start', mars: 'Mars · Ankunft', sun: 'Sonne', days: `≈ ${fmt(lang, Math.round(days))} Tage`, calc: 'berechnet (3. Keplersches Gesetz)',
+      rows: [
+        ['Hohmann-Transfer, berechnet', `≈ ${fmt(lang, Math.round(days))} Tage`],
+        ['Perseverance, 30.07.2020 → 18.02.2021', '203 Tage'],
+        ['Startfenster Erde → Mars', 'etwa alle 26 Monate'],
+      ] }
+  : { title: 'Hohmann transfer from Earth to Mars, to scale', earth: 'Earth · depart', mars: 'Mars · arrive', sun: 'Sun', days: `≈ ${fmt(lang, Math.round(days))} days`, calc: 'calculated (Kepler’s third law)',
+      rows: [
+        ['Hohmann transfer, calculated', `≈ ${fmt(lang, Math.round(days))} days`],
+        ['Perseverance, 30 Jul 2020 → 18 Feb 2021', '203 days'],
+        ['Earth → Mars launch windows', 'about every 26 months'],
+      ] };
+---
+<figure class="xfer">
+  <svg viewBox="0 0 500 500" role="img" aria-label={T.title}>
+    <circle cx={cx} cy={cy} r={r1 * S} fill="none" stroke="#4A5163" />
+    <circle cx={cx} cy={cy} r={r2 * S} fill="none" stroke="#E4572E" stroke-opacity=".55" />
+    <path class="arc" d={`M ${cx + r1 * S} ${cy} A ${a * S} ${b * S} 0 0 0 ${cx - r2 * S} ${cy}`} fill="none" stroke="#E9ECF2" stroke-width="1.5" stroke-dasharray="3 5" pathLength="100" />
+    <path class="arc-solid" d={`M ${cx + r1 * S} ${cy} A ${a * S} ${b * S} 0 0 0 ${cx - r2 * S} ${cy}`} fill="none" stroke="#E9ECF2" stroke-width="1.5" pathLength="100" />
+    <line x1={cx - r2 * S - 10} y1={cy} x2={cx + r2 * S + 10} y2={cy} stroke="#1C2029" />
+    <circle cx={cx} cy={cy} r="9" fill="#FFF1D6" />
+    <circle cx={cx + r1 * S} cy={cy} r="6" fill="#9DB4D0" />
+    <circle cx={cx - r2 * S} cy={cy} r="6" fill="#E4572E" />
+    <g font-family="DM Mono, ui-monospace, monospace" font-size="17" letter-spacing="1" fill="#8A93A6">
+      <text x={cx} y={cy - 20} text-anchor="middle">{T.sun.toUpperCase()}</text>
+      <text x={cx + r1 * S + 4} y={cy + 30} text-anchor="middle" fill="#9DB4D0">{T.earth.toUpperCase()}</text>
+      <text x={cx - r2 * S + 2} y={cy + 30} fill="#E4572E">{T.mars.toUpperCase()}</text>
+      <text x={ex} y={cy - b * S - 12} text-anchor="middle" fill="#E9ECF2">{T.days}</text>
+    </g>
+  </svg>
+  <dl class="facts">
+    {T.rows.map(([k, v]) => <div><dt class="mono muted">{k}</dt><dd class="mono">{v}</dd></div>)}
+  </dl>
+  <p class="src">
+    <a href="https://nssdc.gsfc.nasa.gov/planetary/factsheet/marsfact.html" rel="noopener" target="_blank">NASA NSSDC, Mars Fact Sheet</a> ·
+    <a href="https://science.nasa.gov/mission/mars-2020-perseverance/" rel="noopener" target="_blank">NASA, Mars 2020 Perseverance</a> ·
+    {T.calc}
+  </p>
+</figure>
+
+<style>
+  .xfer { margin: 0; display: grid; gap: var(--s-4); }
+  svg { width: 100%; max-width: 520px; height: auto; }
+  .arc-solid { stroke-dasharray: 100; stroke-dashoffset: 100; opacity: 0; }
+  @media (prefers-reduced-motion: no-preference) {
+    :global(.is-in) .arc-solid { opacity: 1; animation: draw 5s var(--ease-out) 300ms forwards; }
+    @keyframes draw { to { stroke-dashoffset: 0; } }
+  }
+  .facts { margin: 0; display: grid; }
+  .facts div { display: flex; justify-content: space-between; gap: var(--s-3); padding-block: var(--s-2); border-top: 1px solid var(--brand-rule); flex-wrap: wrap; }
+  .facts dd { margin: 0; }
+</style>
