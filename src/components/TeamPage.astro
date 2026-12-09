@@ -1,0 +1,87 @@
+---
+// Team and partners, driven by src/data/team.json and partners.json. Both are empty until real people and
+// organisations have joined and agreed; the page then shows an honest empty state, never placeholders.
+import Base from '../layouts/Base.astro';
+import PageHead from './PageHead.astro';
+import team from '../data/team.json';
+import partners from '../data/partners.json';
+import { routes, type Lang } from '../i18n';
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const de = lang === 'de';
+type Person = { name: string; role: Record<Lang, string>; url?: string };
+type Partner = { name: string; what: Record<Lang, string>; url?: string };
+const people = team.people as Person[];
+const orgs = partners.partners as Partner[];
+const C = de ? {
+  title: 'Team & Partner · RRR Gruppe', desc: 'Wer hinter der RRR Gruppe steht und mit wem wir zusammenarbeiten. Wir nennen nur echte Menschen und Partner, die zugestimmt haben.',
+  k: 'Team & Partner', h1: ['Team & Partner.', 'Nur echte Namen.'],
+  lede: 'Auf dieser Seite stellen wir Menschen und Partner vor, sobald sie dazugekommen sind und zugestimmt haben. Keine Platzhalter, keine Stockfotos.',
+  teamK: 'Team', partnerK: 'Partner',
+  teamEmpty: ['Hier ist noch niemand eingetragen.', 'Wir stellen Menschen hier vor, sobald sie dazugekommen sind und zugestimmt haben, genannt zu werden.'],
+  partnerEmpty: ['Es gibt noch keine Partner.', 'Die RRR Gruppe hat heute keine Partner aus Forschung oder Industrie. Wir nennen Partner erst, wenn eine Zusammenarbeit wirklich besteht und sie zugestimmt haben.'],
+  count: (n: number) => (n === 0 ? 'keine Einträge' : `${n} ${n === 1 ? 'Eintrag' : 'Einträge'}`),
+  ctaH: 'Sie möchten dabei sein?', cta: [['join', 'Mitmachen'], ['contact', 'Kontakt']],
+} : {
+  title: 'Team & partners · RRR Gruppe', desc: 'Who is behind RRR Gruppe and who we work with. We name only real people and partners who have agreed.',
+  k: 'Team & partners', h1: ['Team & partners.', 'Real names only.'],
+  lede: 'This page will introduce people and partners once they have joined and agreed. No placeholders, no stock photos.',
+  teamK: 'Team', partnerK: 'Partners',
+  teamEmpty: ['No one is listed here yet.', 'We will introduce people here once they have joined and agreed to be named.'],
+  partnerEmpty: ['There are no partners yet.', 'Today RRR Gruppe has no partners in research or industry. We will name partners only once a collaboration really exists and they have agreed.'],
+  count: (n: number) => (n === 0 ? 'no entries' : `${n} ${n === 1 ? 'entry' : 'entries'}`),
+  ctaH: 'Want to be part of it?', cta: [['join', 'Join'], ['contact', 'Contact']],
+};
+---
+<Base title={C.title} description={C.desc} lang={lang} route="team">
+  <main id="main">
+    <PageHead kicker={C.k} title={C.h1} lede={C.lede} />
+
+    {[
+      { id: 'team', k: C.teamK, n: people.length, empty: C.teamEmpty },
+      { id: 'partner', k: C.partnerK, n: orgs.length, empty: C.partnerEmpty },
+    ].map((s, i) => (
+      <section class="section" aria-labelledby={`${s.id}-h`}>
+        <div class="wrap">
+          <p class="kicker mono"><b>0{i + 1}</b><span id={`${s.id}-h`}>{s.k}</span><span>{C.count(s.n)}</span></p>
+          {s.n === 0 ? (
+            <div class="empty" data-reveal>
+              <div class="slot reticle" aria-hidden="true"><span class="mono">0</span></div>
+              <div class="empty-text">
+                <h2 class="h-xl">{s.empty[0]}</h2>
+                <p class="prose">{s.empty[1]}</p>
+              </div>
+            </div>
+          ) : s.id === 'team' ? (
+            <ul class="list">{people.map((p) => <li><span class="name">{p.url ? <a href={p.url} rel="noopener">{p.name}</a> : p.name}</span><span class="mono muted">{p.role[lang]}</span></li>)}</ul>
+          ) : (
+            <ul class="list">{orgs.map((p) => <li><span class="name">{p.url ? <a href={p.url} rel="noopener">{p.name}</a> : p.name}</span><span class="muted">{p.what[lang]}</span></li>)}</ul>
+          )}
+        </div>
+      </section>
+    ))}
+
+    <section class="section" aria-labelledby="cta-h">
+      <div class="wrap cta">
+        <h2 id="cta-h" class="h-xl">{C.ctaH}</h2>
+        <ul>{C.cta.map(([k, l]) => <li><a class="go" href={routes[k as 'join'][lang]}>{l} <span class="arr" aria-hidden="true">→</span></a></li>)}</ul>
+      </div>
+    </section>
+  </main>
+</Base>
+
+<style>
+  .empty { display: grid; grid-template-columns: repeat(12, 1fr); column-gap: var(--s-4); row-gap: var(--s-5); align-items: center; }
+  .slot { grid-column: 1 / span 3; aspect-ratio: 1; display: grid; place-items: center; border: 1px dashed var(--brand-faint); }
+  .slot span { font-size: clamp(3rem, 2rem + 4vw, 6rem); color: transparent; -webkit-text-stroke: 1px var(--brand-faint); letter-spacing: 0; }
+  .empty-text { grid-column: 5 / -1; display: grid; gap: var(--s-4); }
+  .list { list-style: none; margin: 0; padding: 0; }
+  .list li { display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--s-2) var(--s-4); padding-block: var(--s-4); border-top: 1px solid var(--brand-rule); }
+  .name { font-family: var(--brand-display); font-stretch: 125%; font-weight: 700; font-size: var(--t-md); }
+  .cta { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: var(--s-4); }
+  .cta ul { list-style: none; margin: 0; padding: 0; display: flex; gap: var(--s-5); }
+  @media (max-width: 760px) {
+    .slot { grid-column: 1 / span 4; }
+    .empty-text { grid-column: 1 / -1; }
+  }
+</style>
