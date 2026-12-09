@@ -1,5 +1,5 @@
 /* RRR Gruppe: dark, cinematic, mission-control precision */
 :root { --brand-bg: #07080B; --brand-ink: #E9ECF2; --brand-muted: #8A93A6; --brand-rule: #1C2029;
   --brand-accent: #E4572E; --brand-on-accent: #07080B;
-  --brand-display: "Archivo", system-ui, sans-serif; --brand-display-weight: 700; /* use font-stretch: 125% (Expanded) */
+  --brand-display: "Archivo Variable", "Archivo", system-ui, sans-serif; --brand-display-weight: 700; /* use font-stretch: 125% (Expanded) */
   --font-mono: "DM Mono", ui-monospace, monospace; color-scheme: dark; }
