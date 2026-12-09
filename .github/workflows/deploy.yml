@@ -10,6 +10,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: withastro/action@v3
+        with: { node-version: 24 }
         env:
           PAGES_BASE: /rrrgruppe   # remove when the custom domain is connected (add public/CNAME then)
   deploy:
