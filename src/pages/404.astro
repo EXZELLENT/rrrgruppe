@@ -1,0 +1,21 @@
+---
+import Base from '../layouts/Base.astro';
+import { routes } from '../i18n';
+---
+<Base title="404 · RRR Gruppe" description="Diese Seite gibt es nicht. / This page does not exist." lang="de" route="home">
+  <main id="main" class="wrap nf">
+    <p class="kicker mono"><b>404</b><span>Signal verloren</span><span lang="en">Signal lost</span></p>
+    <h1 class="nf-h">Diese Seite gibt es nicht.</h1>
+    <p class="nf-en" lang="en">This page does not exist.</p>
+    <ul>
+      <li><a class="go" href={routes.home.de}>Zur Startseite <span class="arr" aria-hidden="true">→</span></a></li>
+      <li lang="en"><a class="go" href={routes.home.en}>To the home page <span class="arr" aria-hidden="true">→</span></a></li>
+    </ul>
+  </main>
+</Base>
+<style>
+  .nf { padding-block: var(--s-8); min-height: 60svh; }
+  .nf-h { font-size: var(--t-2xl); line-height: 1; max-width: 14ch; }
+  .nf-en { margin-top: var(--s-4); font-size: var(--t-md); color: var(--brand-muted); }
+  ul { list-style: none; margin: var(--s-6) 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: var(--s-5); }
+</style>
