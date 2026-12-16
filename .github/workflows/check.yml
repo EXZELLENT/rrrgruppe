@@ -1,0 +1,23 @@
+# Builds pull requests without deploying them.
+name: Check build
+on:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 24, cache: npm }
+      - run: npm ci
+      - run: npm run build
+        env:
+          PAGES_SITE: https://rrrgruppe.de
+      - name: Check the custom domain
+        run: |
+          grep -qx 'rrrgruppe.de' dist/CNAME
+          grep -q 'rel="canonical" href="https://rrrgruppe.de/' dist/index.html
+          ! grep -rlE '(href|src)="/rrrgruppe/' dist
+          echo "$(find dist -name '*.html' | wc -l) pages built"

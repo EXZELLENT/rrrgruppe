@@ -8,7 +8,6 @@ Everything below is missing or needs your confirmation. Nothing here was invente
 - **Legal details.** Impressum and Datenschutz link to exzellentgruppe.de. Representative, HRB and VAT ID are still missing there (see `src/family/footer.json`).
 - **Contact email or address** for RRR Gruppe, if you want one shown next to the form on /kontakt/.
 - **Official programme names.** The site uses "Energy", "Mars" and "Extraterrestrial" in both languages. Confirm, or give German names.
-- **Custom domain.** When rrrgruppe.de points to GitHub Pages: add `public/CNAME`, set `PAGES_SITE=https://rrrgruppe.de` and remove `PAGES_BASE` in `.github/workflows/deploy.yml`. Sitemap, robots.txt, canonical and Open Graph URLs follow automatically. HTTPS: enable "Enforce HTTPS" in the Pages settings.
 
 ## Fill in when it is real (data files, empty on purpose)
 - `src/data/team.json`: people who have joined **and agreed** to be named. Empty = the Team page says no one is listed yet.
