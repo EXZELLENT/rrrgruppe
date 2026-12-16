@@ -12,7 +12,7 @@ jobs:
       - uses: withastro/action@v3
         with: { node-version: 24 }
         env:
-          PAGES_BASE: /rrrgruppe   # remove when the custom domain is connected (add public/CNAME then)
+          PAGES_SITE: https://rrrgruppe.de
   deploy:
     needs: build
     runs-on: ubuntu-latest
