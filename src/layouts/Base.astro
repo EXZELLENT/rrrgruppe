@@ -34,6 +34,8 @@ const favicon = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><re
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{title}</title>
     <meta name="description" content={description} />
+    {/* Proves to Google Search Console that the site is ours. It must stay, or the access ends. */}
+    {canonical === new URL('/', site).href && <meta name="google-site-verification" content="bJPya-rML11vE6auk4-IISadtJr3NErogFs9LzQXIYs" />}
     <meta name="theme-color" content="#07080B" />
     <link rel="canonical" href={canonical} />
     <meta property="og:type" content={ogType} />
