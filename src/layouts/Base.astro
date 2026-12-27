@@ -13,8 +13,9 @@ interface Props {
   /** For pages that are not a top-level route (research posts): the two language versions. */
   alternates?: { de: string; en: string };
   ogType?: 'website' | 'article';
+  bodyClass?: string;
 }
-const { title, description = '', lang = 'de', route = 'home', alternates, ogType = 'website' } = Astro.props;
+const { title, description = '', lang = 'de', route = 'home', alternates, ogType = 'website', bodyClass } = Astro.props;
 const site = Astro.site ?? new URL('https://rrrgruppe.de');
 const alt = alternates ?? routes[route];
 const other = lang === 'de' ? 'en' : 'de';
@@ -58,7 +59,7 @@ const favicon = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><re
     <link rel="icon" href={`data:image/svg+xml,${encodeURIComponent(favicon)}`} />
     <script is:inline>document.documentElement.classList.add('js');</script>
   </head>
-  <body>
+  <body class={bodyClass}>
     <a class="skip" href="#main">{ui[lang].skip}</a>
     <SiteHeader lang={lang} route={route} alternate={alt[other]} />
     <slot />

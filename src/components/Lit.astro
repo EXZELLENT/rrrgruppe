@@ -1,0 +1,7 @@
+---
+// A sentence that lights up word by word while its section is pinned (data-from..data-to of the section's progress).
+// Without the journey running it is plain, fully lit text.
+interface Props { text: string; from?: number; to?: number; as?: 'p' | 'h2'; class?: string; id?: string }
+const { text, from = 0.05, to = 0.6, as: Tag = 'p', class: cls, id } = Astro.props;
+---
+<Tag class:list={['lit', cls]} id={id} data-lit data-from={from} data-to={to}>{text.split(' ').map((w) => <Fragment><span class="w">{w}</span>{' '}</Fragment>)}</Tag>
