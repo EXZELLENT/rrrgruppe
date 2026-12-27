@@ -3,7 +3,7 @@
 Everything below is missing or needs your confirmation. Nothing here was invented on the site; where a fact was missing, the page says so plainly or leaves it out.
 
 ## Must supply
-- **Web3Forms access key.** Three forms (home, Kontakt, Mitmachen) stay disabled until `web3formsAccessKey` in `src/data/site.json` holds the real key (it now reads `TODO-WEB3FORMS-ACCESS-KEY`). The forms then post to Web3Forms directly.
+- **Web3Forms access key.** The two forms (Kontakt, Mitmachen) stay disabled until `web3formsAccessKey` in `src/data/site.json` holds the real key (it now reads `TODO-WEB3FORMS-ACCESS-KEY`). The forms then post to Web3Forms directly.
 - **Datenschutz must cover Web3Forms.** The forms say messages are sent through Web3Forms and link to exzellentgruppe.de/datenschutz. That privacy notice must name Web3Forms as a processor before the key goes live.
 - **Legal details.** Impressum and Datenschutz link to exzellentgruppe.de. Representative, HRB and VAT ID are still missing there (see `src/family/footer.json`).
 - **Contact email or address** for RRR Gruppe, if you want one shown next to the form on /kontakt/.

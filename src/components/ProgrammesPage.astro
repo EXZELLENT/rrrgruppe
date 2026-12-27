@@ -1,6 +1,7 @@
 ---
 import Base from '../layouts/Base.astro';
 import Glyph from './Glyph.astro';
+import Orrery from './Orrery.astro';
 import IrradianceChart from './IrradianceChart.astro';
 import TransferDiagram from './TransferDiagram.astro';
 import LightScale from './LightScale.astro';
@@ -117,6 +118,8 @@ const programmes = [
         <p class="mono muted phases-note">{C.phasesNote}</p>
       </div>
     </header>
+
+    <Orrery lang={lang} />
 
     {programmes.map((p, i) => (
       <section id={p.id} class={`chapter ch-${p.id}`} aria-labelledby={`${p.id}-h`}>

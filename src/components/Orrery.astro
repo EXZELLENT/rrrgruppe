@@ -1,5 +1,5 @@
 ---
-// Home page hero: the orbitable solar system plus an accessible target console.
+// The orbitable solar system plus an accessible target console.
 // The still image renders first; the WebGL island replaces it when motion is allowed and WebGL works.
 import OrreryStill from './OrreryStill.astro';
 import data from '../data/targets.json';
@@ -10,9 +10,8 @@ const { lang } = Astro.props;
 
 const L = {
   de: {
-    eyebrow: 'RRR Gruppe · Raumfahrt in der Exzellent Gruppe',
-    h1: ['Der weite Weg', 'hinaus.'],
-    lede: 'Wir stehen ganz am Anfang. Es gibt eine Vision und drei Programme, die wir aufbauen wollen: Energie aus dem All, der Weg zum Mars und die Suche nach Leben. Keine Mission, kein Start. Noch nicht.',
+    h: ['Heute im', 'Sonnensystem.'],
+    lede: 'Drehen Sie das Modell und wählen Sie ein Ziel. Die Planeten stehen dort, wo sie heute wirklich stehen.',
     targets: 'Ziele im Sonnensystem',
     hint: 'Ziehen zum Drehen · Ziel wählen',
     scale: 'Planeten in heutiger Stellung · Abstände gestaucht',
@@ -36,9 +35,8 @@ const L = {
     labels: { sun: 'Sonne', mars: 'Mars', proxima: 'Proxima b', earth: 'Erde' },
   },
   en: {
-    eyebrow: 'RRR Gruppe · Space within Exzellent Gruppe',
-    h1: ['The long way', 'out.'],
-    lede: 'We are at the very beginning. There is a vision and three programmes we aim to build: energy from space, the road to Mars and the search for life. No mission, no launch. Not yet.',
+    h: ['The solar system', 'today.'],
+    lede: 'Turn the model and pick a target. The planets stand where they really are today.',
     targets: 'Targets in the solar system',
     hint: 'Drag to orbit · pick a target',
     scale: 'Planets in today’s positions · distances compressed',
@@ -81,8 +79,7 @@ const unit = (u: unknown) => (typeof u === 'string' ? u : u ? (u as Record<Lang,
 
   <div class="wrap overlay">
     <div class="intro">
-      <p class="mono muted eyebrow">{L.eyebrow}</p>
-      <h1 id="hero-title" class="title">{L.h1[0]}<br /><span>{L.h1[1]}</span></h1>
+      <h2 id="hero-title" class="title">{L.h[0]}<br /><span>{L.h[1]}</span></h2>
       <p class="lede">{L.lede}</p>
     </div>
 
@@ -113,7 +110,7 @@ const unit = (u: unknown) => (typeof u === 'string' ? u : u ? (u as Record<Lang,
               <p class="mono accent">{t.code} · {L.programme} {t.programmeName[lang]}</p>
               <button type="button" class="back mono" data-back>{L.back}</button>
             </div>
-            <h2 class="panel-q">{t.question[lang]}</h2>
+            <h3 class="panel-q">{t.question[lang]}</h3>
             <dl class="rows">
               {t.rows.map((r) => (
                 <div class="row">
@@ -266,7 +263,6 @@ const unit = (u: unknown) => (typeof u === 'string' ? u : u ? (u as Record<Lang,
     align-content: space-between; padding-block: var(--s-7) var(--s-5); width: 100%; pointer-events: none; }
   .overlay > * { pointer-events: auto; }
   .intro { grid-column: 1 / span 6; }
-  .eyebrow { margin-bottom: var(--s-4); }
   .title { font-size: clamp(2.6rem, 1.2rem + 4.2vw, 5rem); line-height: 0.98; letter-spacing: -0.03em; font-weight: 800; }
   .title span { color: var(--brand-accent); }
   .lede { margin-top: var(--s-5); max-width: 40ch; color: #C4CAD6; font-size: var(--t-md); }

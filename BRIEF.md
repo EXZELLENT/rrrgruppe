@@ -8,6 +8,8 @@ RRR Gruppe is the space-exploration company of Exzellent Gruppe. It presents a l
 
 **Signature moment:** a 3D solar system on the home page you can orbit; the three programmes are places in it (Mars for mars, the Sun for energy, a distant exoplanet for extraterrestrial). WebGL (e.g. three.js as an island), with a still image fallback when motion is reduced or WebGL is missing. Keep the bundle lean.
 
+**Home page since 27 Dec 2026:** the owner asked for a scroll-driven flight. One particle cloud (`src/scripts/journey-scene.ts`) becomes Earth, the Sun with today's planet positions, Mars, open space, Proxima Centauri and an eclipse. The orbitable solar system moved to the Programmes page. Same rules: real data or marked as schematic, still image and plain text without WebGL or with reduced motion.
+
 **Pages (full site, later):** Home · Vision · Programmes · Research (Markdown posts) · Team and partners (only real people) · Join · Kontakt.
 
 **For the bake-off build:** Home + **Programmes** page. Live data idea for later: NASA Exoplanet Archive, NASA open APIs (cite the source on the page).
