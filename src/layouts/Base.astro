@@ -25,7 +25,6 @@ const ogAlt = lang === 'de'
   ? 'Das Sonnensystem als Schema auf schwarzem Grund, mit Sonne, Mars und dem Exoplaneten Proxima b markiert.'
   : 'A schematic solar system on black, with the Sun, Mars and the exoplanet Proxima b marked.';
 const f = footer[lang];
-const favicon = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><rect width="32" height="32" fill="#07080B"/><circle cx="16" cy="16" r="11" fill="none" stroke="#4A5163"/><circle cx="16" cy="16" r="4" fill="#E9ECF2"/><circle cx="24.5" cy="9" r="2.6" fill="#E4572E"/></svg>';
 ---
 <!doctype html>
 <html lang={lang}>
@@ -58,7 +57,11 @@ const favicon = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><re
     <link rel="alternate" hreflang="de" href={new URL(alt.de, site).href} />
     <link rel="alternate" hreflang="en" href={new URL(alt.en, site).href} />
     <link rel="alternate" hreflang="x-default" href={new URL(alt.de, site).href} />
-    <link rel="icon" href={`data:image/svg+xml,${encodeURIComponent(favicon)}`} />
+    {/* Real files, not inline: Google only shows a site icon it can fetch */}
+    <link rel="icon" href={href('favicon.ico')} sizes="48x48" />
+    <link rel="icon" href={href('favicon.svg')} type="image/svg+xml" sizes="any" />
+    <link rel="icon" href={href('icon-192.png')} type="image/png" sizes="192x192" />
+    <link rel="apple-touch-icon" href={href('apple-touch-icon.png')} />
     <script is:inline>document.documentElement.classList.add('js');</script>
   </head>
   <body class={bodyClass}>
